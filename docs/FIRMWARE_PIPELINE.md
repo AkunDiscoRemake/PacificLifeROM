@@ -20,3 +20,13 @@ Nada foi gravado no headset: nenhum `fastboot`, `flash.sh` ou `deploy.sh` foi ex
 ## Onde fica
 Cópia de trabalho: `~/open-pacific` no ext4 do WSL (rápido). O clone em `upstream-open-pacific/` (Windows) é só referência.
 Artefatos em `~/open-pacific/work/` (git-ignorado; contêm binários da Meta, **não versionar nem redistribuir**).
+
+## usbipd-win (instalado em 2026-12-03)
+`winget install dorssel.usbipd-win` → v5.3.0 (hash do instalador verificado; pediu UAC). O headset aparece como
+BUSID `1-1` (VID:PID `2833:0086`, "Oculus ADB Interface"), estado **Not shared** (nada compartilhado ainda).
+Compartilhar exige admin (`usbipd bind`) e, enquanto anexado ao WSL, o `adb` do Windows deixa de ver o aparelho.
+
+## O que a etapa `device` grava (lido do código, `lib.sh`/`patch_*.sh`)
+Só `/data/local/tmp` (jar, odex, classpath de boot; apagados ao fim) e leituras de `/system`. Exige `adb root`:
+o upstream afirma que o build desbloqueado oficial concede, mas **não verificado neste aparelho**
+(shell atual: uid 2000, `ro.secure=1`, sem `su`).
