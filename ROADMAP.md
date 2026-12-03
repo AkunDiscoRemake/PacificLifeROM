@@ -1,26 +1,38 @@
-# Roadmap e status
+# Roadmap e status (atualizado em 2026-12-03)
 
-Legenda: IMPLEMENTED · COMPILED · EMULATOR TESTED · HARDWARE TESTED · EXPERIMENTAL · BLOCKED
-(Atualizado em 2026-12-03. "Parcial" = parte do comportamento foi observada no Go, o resto não.)
+Legenda: IMPLEMENTED · COMPILED · EMULATOR TESTED · HARDWARE TESTED · EXPERIMENTAL · BLOCKED. "Parcial" = parte observada no Go, o resto não.
+Nada abaixo foi testado em emulador (não há emulador instalado).
 
-| Item | Status | Observação |
-|---|---|---|
-| Ambiente de build (JDK17, SDK34, WSL, usbipd) | feito | |
-| Pipeline de firmware (upstream) + imagem derivada | HARDWARE TESTED | extração, build host/device, flash, boot, fallback `_a` |
-| pacific-core (13 testes de unidade) | COMPILED | |
-| Pacific Performance | HARDWARE TESTED (parcial) | dados lidos no Go; visual não conferido por mim |
-| Pacific Sideload | HARDWARE TESTED (parcial) | instalação com confirmação **não testada** |
-| Desktop: apps reais simultâneos | HARDWARE TESTED (parcial) | 4 atividades RESUMED; controle funciona (relato do usuário). Painel único 2D |
-| Desktop: até 5 janelas flutuantes na Home | EXPERIMENTAL / não iniciado | rota: ocupar um painel que o VrShell já liga por nome; exige código do framework de painel extraído do firmware |
-| Pacific Store (Supabase) | COMPILED (schema + RLS testados em PostgreSQL local) | Edge Functions, cliente no headset e Supabase real: não feitos. **Sem** integração com o Gear VR Vault (ver abaixo) |
-| Ambientes locais (Home do Go) | PARADO a pedido do usuário (rota HTTPS+CA restrita desenhada, último teste inválido; tudo desfeito no aparelho) | formato e query mapeados; APK com endpoint local gerado e instalado; **comportamento da Home não verificado**; conversor panorama→KTX pronto e validado contra o arquivo stock (estrutura); carregamento pelo Home não verificado |
-| Tela de boot com a logo do projeto | HARDWARE TESTED | confirmada pelo usuário: em pé e correta (PNG pré-girado 180°) |
-| Pacific Browser (stock funcionando) | HARDWARE TESTED (abre e carrega páginas, confirmado pelo usuário) | causa medida: o painel do navegador rejeita o VrShell re-assinado; patch de 1 branch no dex; ver docs/modules/BROWSER.md |
-| Interfaces AppleXR / Horizon Mode | não iniciado | licenças de design da Apple/Meta restringem uso de assets: design original |
-| Companion (MediaPipe, 6DoF) | não iniciado | 6DoF via celular não equivale à pose do headset |
-| Pacific Environments (biblioteca) | não iniciado | depende do caminho local acima |
-| Developer SDK, Control Center, Gallery, Recorder, Backup… | não iniciado | `pacific-core` + `CapabilityProbe` são a base |
-| OpenXR / Monado | BLOCKED até investigação | |
+## Funciona e foi visto no Oculus Go (HARDWARE TESTED)
+| Item | Evidência |
+|---|---|
+| Pipeline de firmware, imagem derivada, flash do `system_b`, fallback `_a` | 5 flashes; boot 30 s; `su` uid 0; 30 apps na biblioteca; `_a` testado: sobe, dados mantidos |
+| Logo de boot do projeto | confirmada pelo usuário: em pé e correta (PNG pré-girado 180°) |
+| Navegador do Go | estava rejeitado pelo VrShell re-assinado (log: `isTrusted=false`); patch de 1 branch; **abre e carrega páginas (confirmado pelo usuário)** |
+| Desktop: 3 apps reais ao mesmo tempo (`ActivityView`, priv-app) | 4 atividades RESUMED simultâneas (`dumpsys`); controle funciona (usuário). É um painel 2D, **não** janelas na Home |
+| Pacific Performance | lê CPU/RAM/frequências/GPU/térmico no Go (via logcat); o visual não foi conferido por mim |
+| Pacific Sideload | abre e lista `/sdcard`; instalação com confirmação **não testada** |
 
-**Sobre o "Gear VR Vault":** é um arquivo comunitário sem licença/termos declarados, com APKs re-assinados de apps comerciais. A Pacific Store
-não será ligada a ele. Plano: fontes configuráveis com verificação de SHA-256 e catálogo padrão só com licenças claras.
+## Construído e testado só no PC (COMPILED)
+| Item | Evidência |
+|---|---|
+| `pacific-core` | 49 testes de unidade (perf, apk/hash/verificador, **companheiro: 28**) |
+| Protocolo do Companion | pareamento, quadros autenticados, mãos, reconexão, frescor, sincronização de relógio. **Sem** app do celular nem transporte (docs/modules/COMPANION.md) |
+| Developer SDK (`pacific-sdk`) | 9 testes; exemplo **instalado mas não executado** (docs/SDK.md) |
+| Verificação de assinatura no Sideload | lógica testada; aviso na tela **não visto** |
+| Pacific Store (Supabase) | migração + RLS validadas em PostgreSQL local (8 blocos de ataque); **não** em Supabase real; sem Edge Functions nem cliente no headset |
+| Conversor panorama→ambiente (KTX ASTC 4×4) | estrutura idêntica ao arquivo stock da Meta; o Home **não** o carregou |
+
+## Parado, bloqueado ou não iniciado
+| Item | Situação |
+|---|---|
+| Ambientes locais na Home | **PARADO a pedido do usuário.** O Home só fala HTTPS e valida certificado; CA local restrita foi desenhada, instalada num teste e **removida**; último teste inválido (defeito meu no túnel) |
+| Até 5 janelas flutuantes na Home | **não iniciado.** O VrShell só liga painéis que conhece pelo nome (sonda medida); rota restante exige código do framework de painel da Meta e novo flash |
+| Companion: app do celular, MediaPipe, 6DoF, transporte | não iniciado; 6DoF via celular não equivale à pose do headset |
+| Navegador "muito melhor que o stock" | não iniciado (só o stock voltou a funcionar) |
+| Pacific Store: catálogo/cliente, fontes configuráveis | não iniciado; **sem** Gear VR Vault (arquivo sem licença declarada) |
+| AppleXR / Horizon Mode | não iniciado (assets de design da Apple/Meta têm licença restritiva: design original) |
+| Perfis de performance (Balanced/Performance/Cool/Battery) | não iniciado: exigem privilégio e não podem forçar frequências inseguras |
+| Settings, Library, File Manager, Control Center, Gallery, Recorder, Backup, Updater, Permissions, Runtime Manager, Tracking Studio, Developer Tools | não iniciados |
+| OpenXR / Monado | BLOCKED até investigação |
+| Desligar pelo botão de energia | **bug encontrado**: o diálogo "Desligar" derruba o `system_server` (`SIGABRT`); causa não investigada |

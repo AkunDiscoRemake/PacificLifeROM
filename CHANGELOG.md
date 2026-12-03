@@ -31,3 +31,9 @@
 * Pacific Store: migração SQL + RLS (`backend/supabase`) validada em PostgreSQL local; 8 blocos de testes de ataque passam.
 * Home do Go: ambientes = `home_cubemap_assets` (KTX ASTC 4x4, 4096x2048); `tools/home/build-local-graph.sh` gera o VrHome com endpoint local com 4 proteções; descoberta do bug de comprimento do `hbctool`.
 * Documentação completa: instalação (PT/EN), recuperação, solução de problemas, atualização, desinstalação, desenvolvimento, glossário.
+
+## 0.7.0 — 2026-12-03
+* Navegador do Go consertado (patch de confiança do painel, só no dex) e confirmado funcionando; cópia do original guardada.
+* Logo de boot confirmada (pré-girada 180°). CA local de ambientes adicionada e **removida**; ambientes parados.
+* Protocolo do Companion (28 testes), Developer SDK (9 testes + exemplo), verificação de assinatura/hash (8 testes) e aviso no Sideload.
+* Testes mutados para provar que falham; um teste vazio do SDK foi encontrado e corrigido.

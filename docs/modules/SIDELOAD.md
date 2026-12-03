@@ -38,3 +38,10 @@ firmware upstream enfraquece a checagem de assinatura do SO (ver relatório, 4.1
 ## Compilar e testar
 `source tools/env.sh && cd android && ./gradlew.bat :pacific-core:testDebugUnitTest :pacific-sideload:assembleDebug`
 Teste manual (pendente): `adb install -r pacific-sideload-debug.apk`, copiar um APK para `/sdcard/Download`, instalar.
+
+---
+## Assinatura do APK (adicionado em 2026-12-03)
+A tela de detalhes agora mostra o **SHA-256 do certificado assinante** do APK e o compara com o do app **já instalado**. Se diferirem, mostra um aviso: neste firmware o `compareSignatures`
+do Android foi patcheado (upstream) para aceitar qualquer par, então **o sistema NÃO bloqueia mais uma atualização com outra chave**; esta tela passa a ser o único aviso.
+* Lógica pura em `pacific-core` (`Fingerprint`, `ApkVerifier`, 8 testes: hash/tamanho/hash malformado recusado/arquivo ausente/vereditos de assinante). Quando a Store existir, `ApkVerifier.verify` confere o SHA-256 e o tamanho publicados antes de instalar.
+* **Status:** COMPILED, instalado no Go; a leitura de assinatura (`getPackageArchiveInfo(GET_SIGNATURES)`) e o aviso **não foram vistos na tela**; só a lógica foi testada no PC.

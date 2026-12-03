@@ -16,6 +16,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 import org.pacificlife.core.apk.ApkCompatibility;
+import org.pacificlife.core.apk.ApkVerifier;
+import org.pacificlife.core.apk.Fingerprint;
 
 /** What we can tell about an APK file before installing it, using only public APIs. */
 final class ApkInfo {
@@ -24,11 +26,16 @@ final class ApkInfo {
     int minSdk, targetSdk;
     Drawable icon;
     ApkCompatibility.Result compat;
+    /** SHA-256 of the signing certificate of the APK file (null if it cannot be read). */
+    String signerSha256;
+    /** SHA-256 of the signing certificate of the INSTALLED package with the same name (null if not installed). */
+    String installedSignerSha256;
+    ApkVerifier.SignerVerdict signerVerdict = ApkVerifier.SignerVerdict.UNKNOWN;
 
     /** @return null if the file is not a parseable APK. */
     static ApkInfo read(Context ctx, File apk) {
         PackageManager pm = ctx.getPackageManager();
-        PackageInfo pi = pm.getPackageArchiveInfo(apk.getAbsolutePath(), 0);
+        PackageInfo pi = pm.getPackageArchiveInfo(apk.getAbsolutePath(), PackageManager.GET_SIGNATURES);
         if (pi == null || pi.applicationInfo == null) return null;
         ApplicationInfo ai = pi.applicationInfo;
         // Without these two, loadLabel/loadIcon cannot find the archive's resources.
@@ -45,7 +52,19 @@ final class ApkInfo {
         r.targetSdk = ai.targetSdkVersion;
         r.compat = ApkCompatibility.evaluate(r.minSdk, r.targetSdk, nativeAbis(apk),
                 Build.VERSION.SDK_INT, Arrays.asList(Build.SUPPORTED_ABIS));
+        r.signerSha256 = firstSigner(pi);
+        r.installedSignerSha256 = installedSigner(pm, pi.packageName);
+        r.signerVerdict = ApkVerifier.compareSigners(r.installedSignerSha256, r.signerSha256);
         return r;
+    }
+
+    private static String firstSigner(PackageInfo pi) {
+        return pi.signatures == null || pi.signatures.length == 0 ? null : Fingerprint.sha256Hex(pi.signatures[0].toByteArray());
+    }
+
+    private static String installedSigner(PackageManager pm, String pkg) {
+        try { return firstSigner(pm.getPackageInfo(pkg, PackageManager.GET_SIGNATURES)); }
+        catch (PackageManager.NameNotFoundException e) { return null; }
     }
 
     private static List<String> nativeAbis(File apk) {

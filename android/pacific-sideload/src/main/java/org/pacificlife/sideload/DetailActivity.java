@@ -47,6 +47,18 @@ public class DetailActivity extends Activity {
           .append("\nInstalled: ").append(installed == null ? "no" : installed)
           .append("\n\nCompatibility: ").append(info.compat.level);
         for (String r : info.compat.reasons) sb.append("\n - ").append(r);
+        sb.append("\n\nSigner SHA-256: ").append(info.signerSha256 == null ? "unreadable" : info.signerSha256);
+        switch (info.signerVerdict) {
+            case DIFFERENT_SIGNER:
+                // On this firmware the OS no longer refuses an update signed with another key (compareSignatures is
+                // patched to match everything), so this screen is the only place the user is warned.
+                sb.append("\n\n!! DIFFERENT SIGNER than the installed version (").append(info.installedSignerSha256)
+                  .append("). The system of this device will NOT block this update. Install only if you trust the source.");
+                break;
+            case SAME_SIGNER: sb.append("\nSame signer as the installed version."); break;
+            case NOT_INSTALLED: sb.append("\nNot installed yet: nothing to compare the signer with."); break;
+            default: sb.append("\nSigner comparison unavailable."); break;
+        }
         sb.append("\n\nSHA-256: computing...");
         text.setText(sb.toString());
         root.addView(text);
