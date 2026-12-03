@@ -30,3 +30,16 @@ Compartilhar exige admin (`usbipd bind`) e, enquanto anexado ao WSL, o `adb` do 
 Só `/data/local/tmp` (jar, odex, classpath de boot; apagados ao fim) e leituras de `/system`. Exige `adb root`:
 o upstream afirma que o build desbloqueado oficial concede, mas **não verificado neste aparelho**
 (shell atual: uid 2000, `ro.secure=1`, sem `su`).
+
+## Etapa `device` concluída (2026-12-03) — imagem montada, NÃO gravada
+Headset ligado ao WSL via usbipd (`bind` + `attach`), `adb root` funcionou (uid 0; o upstream estava certo para este aparelho).
+* 3 compilações `dex2oat` no Go: VrDesktopPanelApp.odex, CompanionServer.odex, services (patch `compareSignatures`). Só `/data/local/tmp`.
+* Imagem: `~/open-pacific/work/ocms/system_final.img`, 1 932 734 464 bytes, `e2fsck` OK (5 passes), sha256 `2be40634e577f5de…`.
+  ~419 128 de 464 489 blocos usados (≈90%): ~45 mil blocos de 4 KB (~180 MB) livres para nossos apps.
+* Tropeço: o script baixou o Magisk **v31.1** (último), sem `assets/stub.apk` → falha. Refeito com `MAGISK_VER=v30.7` (versão testada
+  pelo upstream). Lição: **sempre fixar MAGISK_VER=v30.7**; smali ficou em 3.0.10 (≥ 3.0.9 testado), funcionou.
+* Aparelho após o build: slot `_b`, mesmo fingerprint, nenhuma partição gravada. `/data/local/tmp` contém `dalvik-cache` (origem não determinada).
+* Headset devolvido ao Windows (`usbipd detach`; estado "Shared"). `adb` do Windows o enxerga de novo.
+
+## Próximo (não feito): flash
+`scripts/deploy.sh` grava stock em `_a` e OpenPacific em `_b` (e Magisk). Exige confirmação explícita, e a imagem ainda não contém nosso app privilegiado.
