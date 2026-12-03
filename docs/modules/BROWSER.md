@@ -37,3 +37,14 @@ Voltar ao original: `adb install -r -d browser-10.16.0.0.0.296461555-base.apk` (
 Ao segurar o botão de energia, o diálogo "Desligar" derrubou o `system_server`: `Fatal signal 6 (SIGABRT) ... RenderThread`, abort message
 `MakeCurrentVrApiSwapChain failed: failing due to gl error` (`libdialogui.so` ← `ReactWindowLayer::Update`), seguido de `DeadSystemException`.
 Ou seja, desligar pelo botão **reinicia o sistema por crash** neste firmware modificado. Causa não investigada; não sei se acontece no stock.
+
+---
+## Resultado após instalar o navegador "confiável" (2026-12-03, Go real)
+Medido no `logcat` depois de um reinício completo:
+* O painel `com.oculus.browser/.PanelService` iniciou (18:05:48) e **continua vivo há mais de 28 minutos** (pid 2416). Antes do conserto ele chamava `onDestroy` 11 ms depois.
+* O motor Chromium subiu: `sandboxed_process0/1` e `privileged_process0` iniciados. Dois renderizadores (`sandboxed_process2/3`) morreram em ~0,4 s às 18:06:51–53 (causa **não investigada**: o log daquele minuto já tinha rolado do buffer quando olhei).
+* Sem `FATAL EXCEPTION` nem `Fatal signal` nesse período. O Wi-Fi está conectado e há internet (`ping` 28 ms, DNS ok).
+* Ruído esperado: `FBNS … edge-mqtt.facebook.com: Connection refused`, a cada 30 s: é o servidor de notificações da Meta, bloqueado de propósito no `/etc/hosts`.
+
+**Ainda NÃO confirmado:** que a janela do navegador **aparece** para o usuário e carrega páginas. As provas acima são de processo/log, não de tela.
+Em aberto também: a premissa original do projeto era um navegador "muito melhor" que o stock; isso **não foi iniciado**. Este trabalho só fez o stock voltar a funcionar.

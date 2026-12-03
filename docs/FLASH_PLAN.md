@@ -101,3 +101,4 @@ Só o `system_b` foi regravado (`a6307ee1…`, conferido WSL × Windows; 4/4 OKA
 md5 do PNG no aparelho = md5 do nosso (`e4675f14…`).
 * **Ressalva:** "de cabeça para baixo" também poderia ser um espelhamento vertical; assumi rotação de 180° (a leitura mais direta). **Resultado visual ainda não confirmado pelo usuário.**
   Se o texto aparecer espelhado, a transformação certa é outra (espelho vertical).
+* **CONFIRMADO pelo usuário (2026-12-03):** a logo de boot aparece **em pé e correta** com o PNG pré-girado em 180°. (Boot visto com o headset em uso após `adb shell reboot`.)
