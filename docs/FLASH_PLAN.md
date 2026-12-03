@@ -33,3 +33,30 @@ Restauração total: `adb reboot sideload` + `adb sideload unlocked_build.zip` (
 ## Teste proposto pós-flash (todo somente leitura/adb)
 `adb shell am start -n org.pacificlife.desktophost/.HostActivity`, depois `logcat -s PacificHost`, `dumpsys activity activities`, `am stack list`.
 Critério: 3 panes criados, 3 `startActivity OK`, 3 tasks em stacks de displays virtuais distintos e ≥2 RESUMED simultâneos.
+
+---
+# RESULTADO DO FLASH (executado em 2026-12-03, com confirmação explícita do usuário)
+
+## O que foi gravado (fastboot.exe do Windows; imagens conferidas por sha256 WSL vs Windows antes de gravar)
+| Partição | Imagem | Resultado |
+|---|---|---|
+| `system_a` | stock Meta (`544aac24…`) | 4/4 blocos OKAY, Finished |
+| `boot_a` | stock Meta (`51ee71a6…`) | OKAY |
+| `system_b` | `system_pacific.img` = OpenPacific + nosso priv-app (`f2f0d1cd…`) | 4/4 blocos OKAY, Finished |
+| `boot_b` | boot Magisk 30.7, KEEPVERITY=false, LEGACYSAR=true (`6bf703b5…`) | OKAY |
+Depois: `fastboot set_active b` + `fastboot reboot`. **Sem `--wipe`**: `/data` preservado. Bootloader (`aboot`, `xbl`…) não tocado.
+
+## Verificação pós-boot (medido)
+* `boot_completed=1` após 30 s; um 2º reboot automático do setup do Magisk, depois estável.
+* slot `_b`; `/system/etc/openpacific/` presente; `su` → `uid=0(root) context=u:r:magisk:s0`; verity `enforcing`.
+* Biblioteca offline do upstream serve **30 apps** (critério de sucesso do upstream: > 0).
+* `org.pacificlife.desktophost`: `codePath=/system/priv-app/PacificDesktopHost`, `privateFlags=[PRIVILEGED …]`,
+  `android.permission.MANAGE_ACTIVITY_STACKS: granted=true`. **A hipótese do priv-app se confirmou.**
+
+## Ainda NÃO verificado
+* Se o `ActivityView` realmente abre 3 apps ao mesmo tempo (experimento `HostActivity`, exige o headset em uso).
+* A aparência visual no headset (VR não é capturável por `screencap`).
+* O fallback do slot `_a` (gravado, mas **nunca iniciado**). Só será provado de fato ao dar boot nele.
+* Armadilha vista no fastboot: `partition-size:*` volta vazio neste bootloader; `fastboot flash` imprime `FAILED ... super` (sondagem inofensiva).
+
+Arquivos temporários com binários da Meta: `C:\Users\ls791\pacific-flash\` (não versionar).
