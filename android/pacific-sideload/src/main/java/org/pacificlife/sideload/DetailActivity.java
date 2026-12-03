@@ -6,98 +6,72 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
-import android.widget.*;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.Toast;
 
 import java.io.File;
 
-import org.pacificlife.core.apk.ApkCompatibility;
 import org.pacificlife.core.apk.Hashing;
+import org.pacificlife.ui.Theme;
+import org.pacificlife.ui.ThemePrefs;
 
-/** APK details, compatibility verdict, install/update and uninstall. */
+/** APK details, compatibility verdict, signer warning, install/update and uninstall. */
 public class DetailActivity extends Activity {
-    private ProgressBar bar;
-    private Button install;
+    private FrameLayout holder;
+    private Theme theme;
+    private File apk;
+    private ApkInfo info;
+    private String sha = "calculando…";
+    private int progress;
+    private boolean busy;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        final File apk = new File(getIntent().getStringExtra("apk"));
-        final ApkInfo info = ApkInfo.read(this, apk);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(24, 24, 24, 24);
-        ScrollView sv = new ScrollView(this);
-        sv.addView(root);
-        setContentView(sv);
-        if (info == null) {
-            TextView t = new TextView(this);
-            t.setText("Not a readable APK: " + apk.getName());
-            root.addView(t);
-            return;
-        }
-        ImageView icon = new ImageView(this);
-        icon.setImageDrawable(info.icon);
-        root.addView(icon, new LinearLayout.LayoutParams(128, 128));
-
-        String installed = installedVersion(info.packageName);
-        final TextView text = new TextView(this);
-        StringBuilder sb = new StringBuilder();
-        sb.append(info.label).append("\n").append(info.packageName)
-          .append("\nversion ").append(info.versionName).append(" (").append(info.versionCode).append(")")
-          .append("\nminSdk ").append(info.minSdk).append(" / targetSdk ").append(info.targetSdk)
-          .append("\nInstalled: ").append(installed == null ? "no" : installed)
-          .append("\n\nCompatibility: ").append(info.compat.level);
-        for (String r : info.compat.reasons) sb.append("\n - ").append(r);
-        sb.append("\n\nSigner SHA-256: ").append(info.signerSha256 == null ? "unreadable" : info.signerSha256);
-        switch (info.signerVerdict) {
-            case DIFFERENT_SIGNER:
-                // On this firmware the OS no longer refuses an update signed with another key (compareSignatures is
-                // patched to match everything), so this screen is the only place the user is warned.
-                sb.append("\n\n!! DIFFERENT SIGNER than the installed version (").append(info.installedSignerSha256)
-                  .append("). The system of this device will NOT block this update. Install only if you trust the source.");
-                break;
-            case SAME_SIGNER: sb.append("\nSame signer as the installed version."); break;
-            case NOT_INSTALLED: sb.append("\nNot installed yet: nothing to compare the signer with."); break;
-            default: sb.append("\nSigner comparison unavailable."); break;
-        }
-        sb.append("\n\nSHA-256: computing...");
-        text.setText(sb.toString());
-        root.addView(text);
-
-        // Hashing can take seconds on a big APK: keep it off the UI thread.
-        final String base = sb.toString().replace("computing...", "");
-        new Thread(() -> {
-            String h;
-            try { h = Hashing.sha256(apk); } catch (Exception e) { h = "error: " + e.getMessage(); }
-            final String hh = h;
-            runOnUiThread(() -> text.setText(base + hh));
-        }).start();
-
-        bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        bar.setMax(100);
-        root.addView(bar);
-        install = new Button(this);
-        install.setText(installed == null ? "Install" : "Update");
-        install.setEnabled(info.compat.level != ApkCompatibility.Level.INCOMPATIBLE);
-        install.setOnClickListener(v -> doInstall(apk, info));
-        root.addView(install);
-        if (installed != null) {
-            Button un = new Button(this);
-            un.setText("Uninstall");
-            // The OS asks the user to confirm; we never uninstall silently.
-            un.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_UNINSTALL_PACKAGE,
-                    Uri.parse("package:" + info.packageName))));
-            root.addView(un);
+        theme = ThemePrefs.get(this);
+        holder = new FrameLayout(this);
+        setContentView(holder);
+        apk = new File(getIntent().getStringExtra("apk"));
+        info = ApkInfo.read(this, apk);
+        render();
+        if (info != null) {
+            // Hashing can take seconds on a big APK: keep it off the UI thread.
+            new Thread(() -> {
+                String h;
+                try { h = Hashing.sha256(apk); } catch (Exception e) { h = "erro: " + e.getMessage(); }
+                final String hh = h;
+                runOnUiThread(() -> { sha = hh; render(); });
+            }).start();
         }
     }
 
-    private void doInstall(final File apk, final ApkInfo info) {
-        install.setEnabled(false);
+    @Override protected void onResume() { super.onResume(); if (info != null && !busy) render(); }
+
+    private void render() {
+        DetailScreen.Actions a = new DetailScreen.Actions();
+        a.back = new View.OnClickListener() { @Override public void onClick(View v) { finish(); } };
+        a.theme = new View.OnClickListener() { @Override public void onClick(View v) { theme = theme.other(); ThemePrefs.set(DetailActivity.this, theme); render(); } };
+        a.install = new View.OnClickListener() { @Override public void onClick(View v) { doInstall(); } };
+        a.uninstall = new View.OnClickListener() {
+            // The OS asks the user to confirm; we never uninstall silently.
+            @Override public void onClick(View v) {
+                startActivity(new Intent(Intent.ACTION_UNINSTALL_PACKAGE, Uri.parse("package:" + info.packageName)));
+            }
+        };
+        holder.removeAllViews();
+        holder.addView(DetailScreen.build(this, theme, info, info == null ? null : installedVersion(info.packageName), sha, progress, busy, a));
+    }
+
+    private void doInstall() {
+        busy = true;
+        progress = 0;
+        render();
         new Thread(() -> {
             try {
-                Installer.install(this, apk, pct -> runOnUiThread(() -> bar.setProgress(pct)));
+                Installer.install(this, apk, pct -> runOnUiThread(() -> { progress = pct; render(); }));
             } catch (Exception e) {
                 History.add(this, info.packageName, info.versionName, "FAILED: " + e.getMessage());
-                runOnUiThread(() -> { Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_LONG).show(); install.setEnabled(true); });
+                runOnUiThread(() -> { Toast.makeText(this, "Falhou: " + e.getMessage(), Toast.LENGTH_LONG).show(); busy = false; render(); });
             }
         }).start();
     }

@@ -2,7 +2,7 @@
     <!-- signature|privileged (measured on the Go). Only granted when this apk lives in
          /system/priv-app; as a normal install the system denies it, which is expected. -->
     <uses-permission android:name="android.permission.MANAGE_ACTIVITY_STACKS"/>
-    <application android:label="Pacific Desktop Host" android:allowBackup="false">
+    <application android:icon="@mipmap/ic_launcher" android:label="Pacific Desktop Host" android:allowBackup="false">
         <!-- The window manager is the launcher entry; HostActivity stays as the 3-pane experiment. -->
         <activity android:name=".DesktopActivity" android:label="Pacific Desktop" android:exported="true"
                   android:configChanges="orientation|screenSize|keyboardHidden">

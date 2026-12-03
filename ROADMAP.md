@@ -36,3 +36,5 @@ Nada abaixo foi testado em emulador (não há emulador instalado).
 | Settings, Library, File Manager, Control Center, Gallery, Recorder, Backup, Updater, Permissions, Runtime Manager, Tracking Studio, Developer Tools | não iniciados |
 | OpenXR / Monado | BLOCKED até investigação |
 | Desligar pelo botão de energia | **bug encontrado**: o diálogo "Desligar" derruba o `system_server` (`SIGABRT`); causa não investigada |
+
+* [x] UIs novas + ícones novos para os apps Pacific (temas Glass/Spectrum) — COMPILED, renderizado no Go. Tema global da Home: não feito (risco).

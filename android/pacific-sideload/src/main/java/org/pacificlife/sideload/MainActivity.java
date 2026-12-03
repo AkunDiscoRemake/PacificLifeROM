@@ -5,59 +5,60 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Environment;
 import android.view.View;
-import android.widget.*;
+import android.widget.FrameLayout;
 
 import java.io.File;
 import java.util.*;
 
+import org.pacificlife.ui.Theme;
+import org.pacificlife.ui.ThemePrefs;
+
 /** File explorer limited to directories and .apk files. */
 public class MainActivity extends Activity {
     private File dir;
-    private TextView path;
-    private ListView list;
-    private final List<File> entries = new ArrayList<>();
+    private Theme theme;
+    private FrameLayout holder;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        Button hist = new Button(this);
-        hist.setText("History");
-        hist.setOnClickListener(v -> startActivity(new Intent(this, HistoryActivity.class)));
-        path = new TextView(this);
-        list = new ListView(this);
-        root.addView(hist);
-        root.addView(path);
-        root.addView(list);
-        setContentView(root);
-        list.setOnItemClickListener((a, v, pos, id) -> open(entries.get(pos)));
+        theme = ThemePrefs.get(this);
+        holder = new FrameLayout(this);
+        setContentView(holder);
         dir = Environment.getExternalStorageDirectory();
-        refresh();
     }
+
+    @Override protected void onResume() { super.onResume(); theme = ThemePrefs.get(this); refresh(); }
 
     private void open(File f) {
         if (f.isDirectory()) { dir = f; refresh(); }
         else startActivity(new Intent(this, DetailActivity.class).putExtra("apk", f.getAbsolutePath()));
     }
 
-    @Override public void onBackPressed() {
-        File up = dir.getParentFile();
-        if (up != null && !dir.equals(Environment.getExternalStorageDirectory())) { dir = up; refresh(); }
-        else super.onBackPressed();
-    }
+    private boolean atRoot() { return dir.getParentFile() == null || dir.equals(Environment.getExternalStorageDirectory()); }
+
+    private void up() { if (!atRoot()) { dir = dir.getParentFile(); refresh(); } }
+
+    @Override public void onBackPressed() { if (!atRoot()) up(); else super.onBackPressed(); }
 
     private void refresh() {
-        path.setText(dir.getAbsolutePath());
-        entries.clear();
+        List<BrowserScreen.Entry> entries = new ArrayList<>();
+        String note = null;
         File[] fs = dir.listFiles();
-        if (fs == null) { path.setText(dir + "  (cannot be listed: storage permission?)"); }
+        if (fs == null) note = "não foi possível listar (permissão de armazenamento?)";
         else {
             Arrays.sort(fs, (x, y) -> x.isDirectory() != y.isDirectory()
                     ? (x.isDirectory() ? -1 : 1) : x.getName().compareToIgnoreCase(y.getName()));
-            for (File f : fs) if (f.isDirectory() || f.getName().toLowerCase(Locale.ROOT).endsWith(".apk")) entries.add(f);
+            for (final File f : fs) {
+                if (f.isDirectory() || f.getName().toLowerCase(Locale.ROOT).endsWith(".apk"))
+                    entries.add(new BrowserScreen.Entry(f.getName(), f.isDirectory(), new View.OnClickListener() {
+                        @Override public void onClick(View v) { open(f); }
+                    }));
+            }
         }
-        List<String> names = new ArrayList<>();
-        for (File f : entries) names.add((f.isDirectory() ? "[DIR] " : "") + f.getName());
-        list.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, names));
+        holder.removeAllViews();
+        holder.addView(BrowserScreen.files(this, theme, dir.getAbsolutePath(), note, entries,
+                atRoot() ? null : new View.OnClickListener() { @Override public void onClick(View v) { up(); } },
+                new View.OnClickListener() { @Override public void onClick(View v) { startActivity(new Intent(MainActivity.this, HistoryActivity.class)); } },
+                new View.OnClickListener() { @Override public void onClick(View v) { theme = theme.other(); ThemePrefs.set(MainActivity.this, theme); refresh(); } }));
     }
 }

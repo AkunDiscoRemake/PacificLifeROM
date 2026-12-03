@@ -1,7 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
-    <application android:label="Pacific Sideload" android:allowBackup="false">
+    <instrumentation android:name=".SideloadPreview" android:targetPackage="org.pacificlife.sideload" android:label="Pacific Sideload preview"/>
+    <application android:icon="@mipmap/ic_launcher" android:label="Pacific Sideload" android:allowBackup="false">
         <activity android:name=".MainActivity" android:exported="true" android:allowEmbedded="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

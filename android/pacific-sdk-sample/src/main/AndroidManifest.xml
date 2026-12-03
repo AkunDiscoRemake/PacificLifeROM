@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="Pacific SDK Sample" android:allowBackup="false">
+    <instrumentation android:name=".SamplePreview" android:targetPackage="org.pacificlife.sdksample" android:label="Pacific SDK preview"/>
+    <application android:icon="@mipmap/ic_launcher" android:label="Pacific SDK Sample" android:allowBackup="false">
         <activity android:name=".SampleActivity" android:exported="true" android:allowEmbedded="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

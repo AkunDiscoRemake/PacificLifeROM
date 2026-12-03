@@ -37,3 +37,8 @@
 * Logo de boot confirmada (pré-girada 180°). CA local de ambientes adicionada e **removida**; ambientes parados.
 * Protocolo do Companion (28 testes), Developer SDK (9 testes + exemplo), verificação de assinatura/hash (8 testes) e aviso no Sideload.
 * Testes mutados para provar que falham; um teste vazio do SDK foi encontrado e corrigido.
+
+## 0.3.0 — 2026-12-03
+* Novo módulo `pacific-ui`: temas Glass/Spectrum (WCAG AA, 6 testes), kit de componentes, ícones em código e renderizador de prévia no aparelho.
+* Performance, Sideload e SDK Sample redesenhados; ícones de launcher novos para os 5 apps. Detalhes em docs/modules/UI.md.
+* Pílulas de status não quebram mais linha. Testes: core 49, sdk 9, ui 6 — todos passando.
