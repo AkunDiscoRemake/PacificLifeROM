@@ -43,3 +43,12 @@ Para L1, o servidor responderia ao restante do GraphQL (loja, entitlements) com 
   o VrShell não chegou a relançar o Home com o headset fora da cabeça. **Teste inconclusivo.**
 * O desfazimento foi feito porque o navegador do Go "não abria" logo depois da instalação; para isolar a causa a Home voltou ao estado original.
   Se o navegador continuar sem abrir, a causa não é este patch.
+
+---
+## Conversor panorama → ambiente (executado em 2026-12-03)
+`tools/environments/` — `build-astcenc.sh` (compila o ARM `astc-encoder` da fonte, v6.0.0, commit `18d7516`), `make_env_ktx.py`, `test_env_ktx.py`,
+`make_test_panorama.py`, `run-pipeline-test.sh`.
+* O KTX gerado a partir de um panorama **sintético** coincide com o stock da Meta em **todos** os campos do cabeçalho, no bloco chave-valor e no
+  **tamanho total (11 184 996 bytes)**. Decodificado de volta: PSNR 66,7 dB (alto porque o panorama de teste é liso; **não** representa fotos).
+* **Não verificado:** que o Home do Go *carrega* esse arquivo (só a estrutura foi comparada). Também são **palpite** os tamanhos das 3 miniaturas
+  (`thumbnail` 270×270, `horizontal` 480×270, `spherical` 1024×512), deduzidos dos nomes dos campos da query.

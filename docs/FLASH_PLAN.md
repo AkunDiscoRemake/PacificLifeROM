@@ -84,3 +84,11 @@ Voltando ao `_b`: boot em 30 s, `su` uid 0, biblioteca com 30 apps, priv-app `PR
 
 ## Como voltar para o stock se algo der errado (agora comprovado neste aparelho)
 `adb reboot bootloader` → `fastboot set_active a` → `fastboot reboot`. Se o aparelho não responder ao adb, o bootloader também se alcança segurando o botão de volume (a confirmar no seu aparelho).
+
+---
+# SEGUNDO FLASH: tela de boot com a logo do projeto (2026-12-03, autorização explícita do usuário)
+Só o `system_b` foi regravado (`pacific_system_splash.img`, sha256 `818a9549e334c825…`, conferido WSL × Windows). `boot_b` e todo o slot `_a` **não** foram tocados; sem `-w`.
+* Gravação: 4/4 blocos OKAY, `Finished`, 0 falhas reais. Boot em 30 s; `su` uid 0; biblioteca offline com 30 apps (igual ao anterior).
+* **Verificado no aparelho:** `md5sum /system/etc/bootanim_splash_2560x1440.png` = md5 do nosso PNG (`712753a6…`): a logo está no sistema.
+* **NÃO verificado:** a aparência da tela de boot (ninguém olhou o headset durante o boot) e se o `vr_bootanimation` renderiza o PNG maior
+  (292 KB contra 35 KB) como esperado. A partição `splash` do bootloader **não** foi tocada: o logo da Meta do bootloader continua.

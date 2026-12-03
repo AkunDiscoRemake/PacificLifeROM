@@ -13,8 +13,8 @@ Legenda: IMPLEMENTED · COMPILED · EMULATOR TESTED · HARDWARE TESTED · EXPERI
 | Desktop: apps reais simultâneos | HARDWARE TESTED (parcial) | 4 atividades RESUMED; controle funciona (relato do usuário). Painel único 2D |
 | Desktop: até 5 janelas flutuantes na Home | EXPERIMENTAL / não iniciado | rota: ocupar um painel que o VrShell já liga por nome; exige código do framework de painel extraído do firmware |
 | Pacific Store (Supabase) | COMPILED (schema + RLS testados em PostgreSQL local) | Edge Functions, cliente no headset e Supabase real: não feitos. **Sem** integração com o Gear VR Vault (ver abaixo) |
-| Ambientes locais (Home do Go) | EXPERIMENTAL | formato e query mapeados; APK com endpoint local gerado e instalado; **comportamento da Home não verificado**; conversor ASTC bloqueado (ação negada pelo modo automático) |
-| Tela de boot com a logo do projeto | COMPILED (imagem pronta) | só entra no próximo flash do `system_b` |
+| Ambientes locais (Home do Go) | EXPERIMENTAL | formato e query mapeados; APK com endpoint local gerado e instalado; **comportamento da Home não verificado**; conversor panorama→KTX pronto e validado contra o arquivo stock (estrutura); carregamento pelo Home não verificado |
+| Tela de boot com a logo do projeto | HARDWARE TESTED (parcial) | arquivo no sistema (md5 conferido); aparência no boot não vista |
 | Pacific Browser | **BLOCKED / diagnóstico pendente** | o navegador stock do Go não abre no `_b` (relato do usuário); causa ainda não determinada |
 | Interfaces AppleXR / Horizon Mode | não iniciado | licenças de design da Apple/Meta restringem uso de assets: design original |
 | Companion (MediaPipe, 6DoF) | não iniciado | 6DoF via celular não equivale à pose do headset |
