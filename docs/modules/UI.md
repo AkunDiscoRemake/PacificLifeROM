@@ -38,3 +38,9 @@ adb pull /sdcard/Android/data/<pacote>/files/preview/ .
 * Os ícones na biblioteca da Home ainda não foram confirmados visualmente pelo usuário.
 * Mensagens de compatibilidade vindas do `pacific-core` ainda estão em inglês.
 * Limites de cor (verde/amarelo/vermelho) no Performance são ilustrativos, não limites do fabricante.
+
+## Home do Go (VrHome) — recolor parcial
+`tools/home/build-home-theme.sh` troca, no bundle Hermes da Home, as strings de cor `#rrggbb(aa)` (tons escuros neutros → azul-marinho do Glass; azuis/violetas de marca → ciano de destaque), mesmo comprimento.
+* O Hermes guarda strings com sobreposição ("add" dentro de "#addxyz"); editar uma corrompia vizinhas (`'add'` virou `'7dd'`). O script relê cada build e descarta cores que causem dano: **35 de 62** candidatas sobraram, 0 mudanças inesperadas, fluxo de instruções idêntico.
+* Instalado como **atualização** do app de sistema (`/data/app/com.oculus.vrshell.home-1`); o original segue em `/system/app/VrHome`. Reverter: `adb uninstall com.oculus.vrshell.home`.
+* Alcance real: só cores definidas no JS da Home. Texturas, imagens, ambiente 3D e painéis nativos do VrShell não mudam. Status: COMPILED + instalado; **efeito visual não verificado** (precisa do headset).
