@@ -25,3 +25,9 @@
 ## 0.5.0 — 2026-12-03
 * Flash do OpenPacific + nosso priv-app no Go (slot _a stock, _b custom, sem wipe). Ver docs/FLASH_PLAN.md.
 * Desktop Host: 3 apps reais em 3 ActivityView, 4 atividades RESUMED simultâneas (dumpsys). Apps embutidos precisam de allowEmbedded="true".
+
+## 0.6.0 — 2026-12-03
+* Teste do fallback `_a` no Go (boot, dados mantidos). Tela de boot com a logo do projeto (imagem de sistema derivada pronta, não gravada).
+* Pacific Store: migração SQL + RLS (`backend/supabase`) validada em PostgreSQL local; 8 blocos de testes de ataque passam.
+* Home do Go: ambientes = `home_cubemap_assets` (KTX ASTC 4x4, 4096x2048); `tools/home/build-local-graph.sh` gera o VrHome com endpoint local com 4 proteções; descoberta do bug de comprimento do `hbctool`.
+* Documentação completa: instalação (PT/EN), recuperação, solução de problemas, atualização, desinstalação, desenvolvimento, glossário.
