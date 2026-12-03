@@ -30,5 +30,13 @@ canvas = Image.new("RGB", (W, H), (0, 0, 0))
 for cx in (620, 1940):
     canvas.paste(logo, (cx - logo_w // 2, 720 - lh // 2), mask)
 
+# The boot service shows this PNG rotated 180 degrees on the user's Go (reported: the logo appeared upside down; the
+# stock image is symmetric, so its orientation never revealed it). Ship it pre-rotated so it is seen upright.
+# Both halves carry the same picture, so rotating the whole canvas does not swap anything between the eyes.
+rot = int(sys.argv[4]) if len(sys.argv) > 4 else 0
+if rot not in (0, 180):
+    sys.exit("rotation must be 0 or 180")
+if rot == 180:
+    canvas = canvas.rotate(180)
 canvas.save(out_path, optimize=True)
-print(f"wrote {out_path}  {W}x{H}  logo {logo_w}x{lh} per eye at x=620/1940,y=720")
+print(f"wrote {out_path}  {W}x{H}  logo {logo_w}x{lh} per eye at x=620/1940,y=720  rotation={rot}")

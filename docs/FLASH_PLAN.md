@@ -92,3 +92,12 @@ Só o `system_b` foi regravado (`pacific_system_splash.img`, sha256 `818a9549e33
 * **Verificado no aparelho:** `md5sum /system/etc/bootanim_splash_2560x1440.png` = md5 do nosso PNG (`712753a6…`): a logo está no sistema.
 * **NÃO verificado:** a aparência da tela de boot (ninguém olhou o headset durante o boot) e se o `vr_bootanimation` renderiza o PNG maior
   (292 KB contra 35 KB) como esperado. A partição `splash` do bootloader **não** foi tocada: o logo da Meta do bootloader continua.
+
+---
+# TERCEIRO FLASH: orientação da tela de boot (2026-12-03, autorização do usuário)
+Relato do usuário após o 2º flash: a logo apareceu **de cabeça para baixo**. A imagem stock da Meta é simétrica (dois logos circulares em y=720), então a orientação real do
+`vr_bootanimation` nunca tinha sido observável. Correção: o PNG agora é entregue **girado 180°** (`tools/boot/make_splash.py … 720 180`; `tools/boot/rebuild-splash-image.sh`).
+Só o `system_b` foi regravado (`a6307ee1…`, conferido WSL × Windows; 4/4 OKAY; sem `-w`; `boot_b` e `_a` intactos). Boot 30 s, `su` uid 0, 30 apps,
+md5 do PNG no aparelho = md5 do nosso (`e4675f14…`).
+* **Ressalva:** "de cabeça para baixo" também poderia ser um espelhamento vertical; assumi rotação de 180° (a leitura mais direta). **Resultado visual ainda não confirmado pelo usuário.**
+  Se o texto aparecer espelhado, a transformação certa é outra (espelho vertical).
