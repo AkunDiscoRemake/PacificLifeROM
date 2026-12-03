@@ -27,8 +27,16 @@ public class PerfParsersTest {
     @Test public void memInfoMissingIsMinusOne() {
         assertEquals(-1, MemInfo.parse(null).usedKb());
     }
-    @Test public void thermalUnitHeuristic() {
-        assertEquals(41.5, ThermalZone.normalize(41500), 0.001);
-        assertEquals(38.0, ThermalZone.normalize(38), 0.001);
+    @Test public void thermalUnits() {
+        assertEquals(42.1, new ThermalZone("tsens_tz_sensor1", 421).celsius, 0.001);
+        assertEquals(41.5, new ThermalZone("x", 41500).celsius, 0.001);
+        assertEquals(36.0, new ThermalZone("msm_therm", 36).celsius, 0.001);
+    }
+    @Test public void implausibleIsNotATemperature() {
+        assertTrue(Double.isNaN(new ThermalZone("mpp4_div3", 376).celsius));
+    }
+    @Test public void unusedOld() {
+        
+        
     }
 }

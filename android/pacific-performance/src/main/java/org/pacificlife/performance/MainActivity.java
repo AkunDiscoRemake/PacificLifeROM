@@ -28,10 +28,13 @@ public class MainActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private TextView view;
     private CpuStat prevCpu;
+    private int ticks;
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
-            view.setText(buildReport());
+            String report = buildReport();
+            view.setText(report);
+            if (++ticks % 5 == 1) for (String l : report.split("\n")) android.util.Log.i("PacificPerf", l); // diagnostic: VR panels cannot be screenshotted
             handler.postDelayed(this, PERIOD_MS);
         }
     };
@@ -76,10 +79,10 @@ public class MainActivity extends Activity {
         Long gpu = SysfsReader.readLong(new File("/sys/class/kgsl/kgsl-3d0/gpuclk"));
         sb.append("GPU clock : ").append(gpu == null ? "unavailable" : (gpu / 1000000) + " MHz").append('\n');
 
-        sb.append("\nThermal zones (unit auto-detected, heuristic):\n");
+        sb.append("\nThermal zones (unit: see tag; raw always shown):\n");
         List<ThermalZone> zones = ThermalZone.readAll(new File("/sys/class/thermal"));
         if (zones.isEmpty()) sb.append("  unavailable (not listable/readable)\n");
-        for (ThermalZone z : zones) sb.append(String.format(Locale.US, "  %-24s %.1f C\n", z.name, z.celsius));
+        for (ThermalZone z : zones) sb.append(String.format(Locale.US, "  %-22s %5.1f C  raw=%d [%s]\n", z.name, z.celsius, z.raw, z.unitBasis));
 
         sb.append("\nCapabilities:\n");
         for (Capability c : CapabilityProbe.probe(this)) sb.append("  ").append(c).append('\n');

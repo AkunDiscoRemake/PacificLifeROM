@@ -7,3 +7,8 @@
 ## 0.2.0 — 2026-12-03
 * pacific-sideload 0.1.0: explorador de APK, detalhes, compatibilidade, instalação via PackageInstaller com confirmação do sistema, desinstalação, histórico. COMPILED.
 * pacific-core: `ApkCompatibility`, `Hashing` (SHA-256) + 5 testes (11 no total).
+
+## 0.2.1 — 2026-12-03
+* Primeiro teste em Oculus Go real: Performance e Sideload instalados e abertos. Achados em docs/ACHADOS_HARDWARE.md.
+* Fix: unidade térmica das zonas tsens (décimos de °C); valores implausíveis não são mais exibidos como temperatura. 8 testes no core.
+* Performance agora também escreve o relatório no logcat (tag PacificPerf), pois o painel VR não pode ser capturado por screencap.
