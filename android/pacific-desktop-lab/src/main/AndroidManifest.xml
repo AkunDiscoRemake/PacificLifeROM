@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application android:label="Pacific Desktop Lab" android:allowBackup="false">
-        <activity android:name=".LabActivity" android:exported="true">
+        <activity android:name=".LabActivity" android:exported="true" android:allowEmbedded="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

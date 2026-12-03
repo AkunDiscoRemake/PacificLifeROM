@@ -74,3 +74,26 @@ Isso é consistente com o display `AndroidPanelLayer` que o systemux cria.
 * **Ainda não provado:** que várias Activities fiquem RESUMED ao mesmo tempo em containers distintos no 7.1.1, que o
   desempenho no Adreno 530 seja aceitável, e como levar as superfícies para painéis 3D do VrShell (hoje só o systemux faz isso).
 * Risco: exige regravar `system` (pipeline open-pacific + firmware oficial da Meta). Nada disso foi feito.
+
+---
+## Resultado com o priv-app no Go real (2026-12-03, após o flash do `system_pacific.img`)
+`org.pacificlife.desktophost` em `/system/priv-app` (`PRIVILEGED`, `MANAGE_ACTIVITY_STACKS granted=true`), 3 `ActivityView` lado a lado.
+
+| Passo | Resultado medido |
+|---|---|
+| Criar 3 `ActivityView` | **OK** (antes, como app comum: `SecurityException ... MANAGE_ACTIVITY_STACKS`) |
+| 1ª tentativa de `startActivity` nos 3 | **recusada**: `Attempt to embed activity that has not set allowEmbedded="true"` |
+| Após `android:allowEmbedded="true"` nos 3 apps (só `adb install -r`, sem reflash) | **3 × `startActivity OK`** na 1ª tentativa |
+| Stacks | uma por painel: ids 8, 9, 10, ~853×1135, todas `visible=true` |
+| Estados | `dumpsys activity`: **4 `mResumedActivity` simultâneos** (host + 3 apps), 4 processos distintos |
+| Execução real | o Performance segue escrevendo no logcat (só roda com a Activity RESUMED) |
+
+**Conclusão: três apps Android REAIS rodando ao mesmo tempo, em janelas/containers independentes, no Android 7.1.1 do Oculus Go.** Marco do pedido original (item 3) atingido em nível de sistema.
+
+### Limitações importantes (não esconder)
+1. **`allowEmbedded` é exigência do app embutido.** Só apps que declaram o atributo (os nossos) podem ser embutidos. Apps de terceiros
+   (Chrome, YouTube…) não declaram: seriam recusados. Contornar exigiria patch no ActivityManager (framework), **não feito**.
+2. **Visual e entrada NÃO verificados.** O host é, para o VrShell, **um único app 2D em tela cheia**: as 3 janelas ficam dentro dele, lado a lado,
+   não como painéis 3D independentes no espaço. Mover/redimensionar/tocar/teclado: **não testado**.
+3. Desempenho no Adreno 530 e consumo de memória com 3 apps: **não medidos**.
+4. Quando o `HostActivity` é fechado, o sistema deve liberar os containers; vazamento de stacks (ex.: stack 5 sobrou) **não investigado**.

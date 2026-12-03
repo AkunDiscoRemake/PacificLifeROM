@@ -21,3 +21,7 @@
 * pacific-desktop-host: priv-app experimental (3 ActivityView, 3 apps reais). COMPILED; só funciona de /system/priv-app.
 * firmware/inject_priv_app.sh + tools/run-inject.sh: imagem derivada system_pacific.img (nosso app injetado numa CÓPIA). Verificada por readback+fsck. Nada gravado no headset.
 * docs/FLASH_PLAN.md.
+
+## 0.5.0 — 2026-12-03
+* Flash do OpenPacific + nosso priv-app no Go (slot _a stock, _b custom, sem wipe). Ver docs/FLASH_PLAN.md.
+* Desktop Host: 3 apps reais em 3 ActivityView, 4 atividades RESUMED simultâneas (dumpsys). Apps embutidos precisam de allowEmbedded="true".
