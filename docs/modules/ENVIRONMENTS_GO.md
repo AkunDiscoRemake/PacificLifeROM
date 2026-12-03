@@ -30,3 +30,16 @@ Vale também para o pedido original: **KTX é formato de textura**; aqui o "ambi
 | L2. Interceptar `graph.oculus.com` por HTTPS local | exigiria CA própria instalada no sistema | descartada (enfraquece TLS do aparelho inteiro) |
 | L3. Só pré-popular cache | não sabemos onde | bloqueada por falta de informação |
 Para L1, o servidor responderia ao restante do GraphQL (loja, entitlements) com resposta vazia imediata, em vez de falhar por timeout.
+
+---
+## Execução do teste L1 (2026-12-03) — resultado parcial e uma correção de rota
+* **Bug encontrado e contornado:** o `hbctool` **não atualiza o campo de comprimento** de uma string editada com tamanho diferente: a releitura devolveu
+  `'http://127.0.0.1:8765/gr'` (24 chars, com bytes da string vizinha). O script `tools/home/build-local-graph.sh` agora (1) exige comprimento igual,
+  (2) relê o bundle novo e compara os 3 valores, (3) compara a sequência de instruções ignorando comentários (que embutem o texto das strings).
+  Base usada: `http://127.0.0.1:8765/pa` (24 chars = `https://graph.oculus.com`; com `/graphql` e `/graphqlbatch` dá 32 e 37, os tamanhos originais).
+* APK `VrHome_localgraph.apk` (assinado com a chave do projeto, bundle `Stored`, 67 312 181 bytes) **instalado como atualização** do app de sistema
+  e depois **desinstalado** (`adb uninstall com.oculus.vrshell.home` restaurou `/system/app/VrHome`, mesma `versionCode`).
+* O servidor local (`tools/home/local-graph-server.js`, via `adb reverse`) **não recebeu nenhuma requisição**. Isso NÃO prova que o Home não a faria:
+  o VrShell não chegou a relançar o Home com o headset fora da cabeça. **Teste inconclusivo.**
+* O desfazimento foi feito porque o navegador do Go "não abria" logo depois da instalação; para isolar a causa a Home voltou ao estado original.
+  Se o navegador continuar sem abrir, a causa não é este patch.
