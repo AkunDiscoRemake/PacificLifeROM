@@ -54,3 +54,34 @@ Sonda: `Service` exportado no priv-app com `com.oculus.vrshell.SHELL_MAIN` + `su
 desconhecido mesmo com a ação e o meta-data corretos. Ressalva: testei só o início do VrShell; se ele ligar outros painéis sob demanda (ex.: `vrshell.desktop`), não observei.
 Restam **R2** (ocupar o slot de um painel conhecido: patchar/substituir um serviço já ligado, via imagem/flash) e **R3** (variante com código da firmware do usuário).
 Sonda removida; host reinstalado limpo.
+
+---
+# Segunda investigação (2026-12-03, após o navegador voltar a funcionar): como um painel é LANÇADO
+**Status: ANÁLISE (somente leitura). Nada foi alterado no aparelho nesta etapa.** Objetivo do usuário: até 5 janelas de apps na Home.
+
+## O que o log do navegador revelou
+Ao abrir o navegador: `actionNavigate - App: systemux://browser` (SystemUX) → `SystemUXController: Registering pending Shell Application launch for com.oculus.browser/PanelService`
+→ `DesktopPanelController: LaunchOrRestore(...) Launching ... in the active Desktop:Theater` e `LegacyDesktop: Launch Package name:com.oculus.browser`.
+**A Home já tem um gerenciador de painéis nativo ("Desktop") com barra de tarefas.** A sonda anterior (serviço desconhecido com `SHELL_MAIN`) falhou porque nada **pediu** o lançamento dele.
+
+## Como um painel se descreve (metadados dos serviços `SHELL_MAIN` nos APKs da Meta)
+`supports_layers`, `supports_taskbar`, `supports_multiapp` (browser: true), `supports_multi_instance` (browser: false), `is_default_service`, `required_panel_surfaces`,
+`layer_definition` (um XML de camadas), `supports_ime_composition`. O multitarefa da Home é **declarativo e nativo**; o navegador usa `supports_multiapp=true` + `supports_taskbar=true`.
+Os verificadores só aceitam pacotes de primeira parte (`com.oculus.browser/horizon/socialplatform/systemutilities/systemux/tv/venues/vrshell/vrshell.home/systemui`), mais o patch de confiança.
+
+## Onde está cada peça
+| Peça | Onde | Observação |
+|---|---|---|
+| Tabela de rotas `systemux://…` | enum Java `com.oculus.vrshell.SystemUXRoute` (só **caminhos**) **e** tabelas nativas em `liboverlay.so`/`libovrapp.so` (ARM32, sem símbolos) | quem resolve rota→painel é o **nativo**; não há rota genérica "abrir pacote X" |
+| Entrada de lançamento | `ShellControlBroadcastReceiver`, ação `com.oculus.vrshell.intent.action.LAUNCH` (extras `intent_data`, `intent_pkg`) → `BroadcastReceiverHelpers.submitAsLaunchIntent` → `MainActivity` do VrShell | é o caminho da própria Home |
+| Ganchos de depuração do shell | mesmo receptor, ações `PANEL_SHOT`, `QUEUE_COMMAND`, `SEND_KEYS`, `SHELL_ACTION`, `SHELL_SETTING`, `DUMPER`, `GATEKEEPER`, `QUICK_EXPERIMENTS` | **nenhuma declara permissão no manifesto** (a confirmar no aparelho) |
+| Receptores protegidos | `ShellControlProtectedReceiver` e `VrBroadcastReceiverPermission`/`VrNotificationServicePermission`: **`signature\|privileged`** | o nosso priv-app **pode** recebê-las (como já recebeu `MANAGE_ACTIVITY_STACKS`) |
+| `OVERLAY_COMMAND` (`ShellOverlayBroadcastReceiver`) | assistente, afordância de mãos, notificações | **não** lança painéis |
+| Painel Android mínimo (molde) | `AnytimeUIAndroidPanelService` (~50 linhas de smali): `onCreate` carrega a lib nativa; `createNativePanelAppInstance` cria um `AndroidPanelApp` e devolve `getNativePointer()` | o framework são **48 classes (~630 KB de smali)** + `libpanelappsdk.so`, todos **dentro dos APKs do firmware** |
+
+## Rotas candidatas (da mais barata à mais arriscada) — NENHUMA implementada
+1. **Lançar apps 2D pelo próprio shell** (`LAUNCH` com `intent_pkg`), em vez de `am start`. Hipótese **não testada**: o Desktop nativo pode apresentar apps 2D como janelas com barra de tarefas e aceitar vários.
+   Todos os testes até agora usaram `am start`, que pula o shell e joga o app em tela cheia no display 0. Teste: 2 apps lançados via `LAUNCH` e leitura dos logs `[OAR] DesktopPanelController/LegacyDesktop` (`new:N`).
+2. **Ocupar um slot conhecido**: substituir a implementação de um painel do SystemUX raramente usado (ex.: `BugReporterPanelService`, rota `systemux://bug_report`) por um `AndroidPanelApp` nosso com até 5 `AndroidPanelLayer`, cada uma com um app embutido.
+   Exige escrever o painel em smali/Java mesclado ao dex do SystemUX, resolver `ActivityView`/`attachToSurface` dentro do processo do SystemUX (uid próprio, já com `MANAGE_ACTIVITY_STACKS`), e reflash. Vários ciclos de tentativa e erro; se o SystemUX quebrar, o menu da Home quebra (fallback: slot `_a`).
+3. **Rota nova de verdade** (`systemux://pacific`): exige patch binário nas tabelas nativas ARM32 do VrShell. Um erro derruba o shell no boot. **Não recomendada.**
