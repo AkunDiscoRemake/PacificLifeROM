@@ -15,7 +15,7 @@ Legenda: IMPLEMENTED · COMPILED · EMULATOR TESTED · HARDWARE TESTED · EXPERI
 | Pacific Store (Supabase) | COMPILED (schema + RLS testados em PostgreSQL local) | Edge Functions, cliente no headset e Supabase real: não feitos. **Sem** integração com o Gear VR Vault (ver abaixo) |
 | Ambientes locais (Home do Go) | EXPERIMENTAL | formato e query mapeados; APK com endpoint local gerado e instalado; **comportamento da Home não verificado**; conversor panorama→KTX pronto e validado contra o arquivo stock (estrutura); carregamento pelo Home não verificado |
 | Tela de boot com a logo do projeto | HARDWARE TESTED | confirmada pelo usuário: em pé e correta (PNG pré-girado 180°) |
-| Pacific Browser | EXPERIMENTAL (processo vivo e Chromium iniciado; janela visível NÃO confirmada) | causa medida: o painel do navegador rejeita o VrShell re-assinado; patch de 1 branch no dex; ver docs/modules/BROWSER.md |
+| Pacific Browser (stock funcionando) | HARDWARE TESTED (abre e carrega páginas, confirmado pelo usuário) | causa medida: o painel do navegador rejeita o VrShell re-assinado; patch de 1 branch no dex; ver docs/modules/BROWSER.md |
 | Interfaces AppleXR / Horizon Mode | não iniciado | licenças de design da Apple/Meta restringem uso de assets: design original |
 | Companion (MediaPipe, 6DoF) | não iniciado | 6DoF via celular não equivale à pose do headset |
 | Pacific Environments (biblioteca) | não iniciado | depende do caminho local acima |

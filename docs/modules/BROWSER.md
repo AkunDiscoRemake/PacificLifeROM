@@ -48,3 +48,5 @@ Medido no `logcat` depois de um reinício completo:
 
 **Ainda NÃO confirmado:** que a janela do navegador **aparece** para o usuário e carrega páginas. As provas acima são de processo/log, não de tela.
 Em aberto também: a premissa original do projeto era um navegador "muito melhor" que o stock; isso **não foi iniciado**. Este trabalho só fez o stock voltar a funcionar.
+
+**CONFIRMADO pelo usuário (2026-12-03): o navegador abre e carrega páginas.** Com isso o navegador stock volta a funcionar no `_b` (HARDWARE TESTED). O navegador "melhor que o stock" continua não iniciado.
