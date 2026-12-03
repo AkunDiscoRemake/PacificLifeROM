@@ -1,0 +1,11 @@
+plugins { id "com.android.application" }
+android {
+    namespace "org.pacificlife.desktoplab"
+    compileSdk 34
+    // targetSdk 25: on API 25 storage permission is granted at install time (no runtime prompt
+    // exists in VR) and the device runs Android 7.1.1 anyway.
+    defaultConfig { applicationId "org.pacificlife.desktoplab"; minSdk 25; targetSdk 25; versionCode 1; versionName "0.1.0" }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    lint { abortOnError false }
+}
+dependencies { implementation project(":pacific-core") }

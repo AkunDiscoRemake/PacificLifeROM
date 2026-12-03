@@ -48,3 +48,29 @@ serão no máximo 2 janelas sobre o MESMO display, apresentadas pelo VrShell com
   mesmo risco do pipeline OpenPacific; verity/odex/assinatura). Não feito.
 * Mesmo com isso ligado, o resultado seria split-screen no display 0, apresentado pelo VrShell como um painel.
   Janelas realmente independentes no espaço 3D continuam dependendo do caminho B (displays virtuais).
+
+## Resultado do experimento B (app `pacific-desktop-lab`, executado no Go real, 2026-12-03)
+App comum (uid 10060, sem privilégios), medido via logcat `PacificLab` e `dumpsys`:
+
+| Passo | Resultado |
+|---|---|
+| `DisplayManager.createVirtualDisplay` (4 variações de flags, incl. PUBLIC) | **FUNCIONA** sem permissão. Cria displays 3..6 (1280x720). |
+| `ActivityOptions.setLaunchDisplayId` | **não existe** nesta build |
+| `createDisplayContext(d).startActivity()` | sem exceção, mas **a task cai no display 0** (nenhuma stack nova): não lança no display virtual |
+| `new ActivityView(activity)` (classe oculta presente) | **SecurityException**: `createActivityContainer() requires android.permission.MANAGE_ACTIVITY_STACKS` |
+| `IActivityManager.createStackOnDisplay(0)` | **SecurityException**: `requires android.permission.MANAGE_ACTIVITY_STACKS` |
+| API presentes (reflexão) | `ActivityView`, `IActivityContainer`, `createVirtualActivityContainer`, `createStackOnDisplay`, `ActivityOptions.setLaunchStackId` |
+
+### Qual permissão e quem a tem
+`MANAGE_ACTIVITY_STACKS`: **`protectionLevel = signature|privileged`** (origem: pacote `android`).
+O `com.oculus.systemux` (uid **10028**, não é o uid system; `/system/priv-app/SystemUX`) a tem `granted=true`.
+Conclusão: **um app em `/system/priv-app` que declare a permissão a recebe, sem precisar da chave da plataforma.**
+Isso é consistente com o display `AndroidPanelLayer` que o systemux cria.
+
+### Consequência (caminho B, agora concreto)
+* Janelas Android reais independentes no Go exigem um **app privilegiado na imagem de sistema** (`/system/priv-app`),
+  usando `ActivityView`/`IActivityContainer` (cada janela = um container/display virtual com sua própria Activity).
+* Em app comum é **impossível**, medido, não suposto.
+* **Ainda não provado:** que várias Activities fiquem RESUMED ao mesmo tempo em containers distintos no 7.1.1, que o
+  desempenho no Adreno 530 seja aceitável, e como levar as superfícies para painéis 3D do VrShell (hoje só o systemux faz isso).
+* Risco: exige regravar `system` (pipeline open-pacific + firmware oficial da Meta). Nada disso foi feito.

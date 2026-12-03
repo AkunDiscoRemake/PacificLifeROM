@@ -12,3 +12,7 @@
 * Primeiro teste em Oculus Go real: Performance e Sideload instalados e abertos. Achados em docs/ACHADOS_HARDWARE.md.
 * Fix: unidade térmica das zonas tsens (décimos de °C); valores implausíveis não são mais exibidos como temperatura. 8 testes no core.
 * Performance agora também escreve o relatório no logcat (tag PacificPerf), pois o painel VR não pode ser capturado por screencap.
+
+## 0.3.0 — 2026-12-03
+* pacific-desktop-lab: app de investigação (não é produto). Mede o que um app comum consegue fazer com displays virtuais no Go.
+* Achado: MANAGE_ACTIVITY_STACKS é signature|privileged; priv-app basta. Multi-window nativo desligado no stock.
