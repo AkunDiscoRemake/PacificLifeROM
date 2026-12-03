@@ -3,12 +3,15 @@
          /system/priv-app; as a normal install the system denies it, which is expected. -->
     <uses-permission android:name="android.permission.MANAGE_ACTIVITY_STACKS"/>
     <application android:label="Pacific Desktop Host" android:allowBackup="false">
-        <activity android:name=".HostActivity" android:exported="true"
+        <!-- The window manager is the launcher entry; HostActivity stays as the 3-pane experiment. -->
+        <activity android:name=".DesktopActivity" android:label="Pacific Desktop" android:exported="true"
                   android:configChanges="orientation|screenSize|keyboardHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity android:name=".HostActivity" android:exported="true"
+                  android:configChanges="orientation|screenSize|keyboardHidden"/>
     </application>
 </manifest>

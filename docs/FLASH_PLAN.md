@@ -60,3 +60,27 @@ Depois: `fastboot set_active b` + `fastboot reboot`. **Sem `--wipe`**: `/data` p
 * Armadilha vista no fastboot: `partition-size:*` volta vazio neste bootloader; `fastboot flash` imprime `FAILED ... super` (sondagem inofensiva).
 
 Arquivos temporários com binários da Meta: `C:\Users\ls791\pacific-flash\` (não versionar).
+
+---
+# TESTE DO FALLBACK (slot _a) — executado em 2026-12-03, com confirmação do usuário
+Procedimento: inventário antes → `adb reboot bootloader` → `fastboot set_active a` → `fastboot reboot` → verificação → o mesmo de volta para `b`.
+Não se gravou nenhuma partição; só o slot ativo mudou duas vezes.
+
+| Verificação (slot `_a`) | Resultado medido |
+|---|---|
+| Boot | `boot_completed` em 30 s |
+| É o stock? | `slot_suffix=_a`; sem `/system/etc/openpacific`; sem `/system/priv-app/PacificDesktopHost`; `adb` uid 2000 sem `su` |
+| Dados | PMS: `System package <x> signature changed; retaining data.` (ocms, userserver2, systemux, vrshell, systemutilities): **dados mantidos** |
+| Apps de terceiros | 8 antes = os mesmos 8 depois; `+ org.pacificlife.desktophost` passou a figurar como app comum (só restou a atualização de /data) |
+| `/sdcard/Download` | idêntico |
+| Estabilidade | 0 `FATAL EXCEPTION`, 0 ANR; VrShell vivo |
+| Home offline | biblioteca OCMS devolve **0 apps** (esperado: o stock não tem os patches do upstream) |
+
+**Conclusão: o fallback `_a` FUNCIONA como recuperação** (SO sobe, adb disponível, dados e apps de terceiros preservados).
+**Ressalva honesta:** ele é "bootável e recuperável", **não** uma Home utilizável offline: o stock continua preso ao login da Meta (problema que o upstream existe para resolver).
+A correção da minha preocupação anterior: eu temia que o `_a` apagasse dados de apps de sistema; o Android 7.1.1 **reteve** os dados.
+
+Voltando ao `_b`: boot em 30 s, `su` uid 0, biblioteca com 30 apps, priv-app `PRIVILEGED` com permissão concedida. Estado idêntico ao anterior.
+
+## Como voltar para o stock se algo der errado (agora comprovado neste aparelho)
+`adb reboot bootloader` → `fastboot set_active a` → `fastboot reboot`. Se o aparelho não responder ao adb, o bootloader também se alcança segurando o botão de volume (a confirmar no seu aparelho).
