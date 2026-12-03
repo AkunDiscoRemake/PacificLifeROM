@@ -52,3 +52,22 @@ Para L1, o servidor responderia ao restante do GraphQL (loja, entitlements) com 
   **tamanho total (11 184 996 bytes)**. Decodificado de volta: PSNR 66,7 dB (alto porque o panorama de teste é liso; **não** representa fotos).
 * **Não verificado:** que o Home do Go *carrega* esse arquivo (só a estrutura foi comparada). Também são **palpite** os tamanhos das 3 miniaturas
   (`thumbnail` 270×270, `horizontal` 480×270, `spherical` 1024×512), deduzidos dos nomes dos campos da query.
+
+---
+## Resultado do teste L1 com o headset em uso (2026-12-03): **a rota L1 não funciona como projetada**
+Com o VrHome patcheado instalado e o servidor local de teste ativo, o usuário abriu a tela de ambientes: o Home mostrou **"sem conexão com a internet"**.
+* **O túnel funciona:** um `wget` (busybox do Magisk) feito pelo próprio aparelho chegou ao servidor (`GET /pa/graphql`). `adb reverse` ok.
+* **O Home nunca chegou ao servidor:** zero requisições. No log, as 4 chamadas GraphQL do Home (`docid=2064695566976576`) terminam em **0–1 ms com `code=-1`**
+  (`RCTVRNET: Request complete … code=-1` → `NetworkRequestError: Network failure, timeout, or request aborted`), **sem** nenhuma linha "Executing HTTP request".
+  Ou seja, a camada **nativa** de rede do Home recusa o pedido **antes** de montá-lo. Trocar a URL no JS é, portanto, insuficiente.
+  Hipótese **não verificada**: ausência de token de acesso (o JS registra `Fetching cubemap assets from network with null access token`) ou checagem de host/rede no nativo.
+* Os serviços nativos da plataforma (OVRPlatform/CurlHttpClient) usam `https://graph.oculus.com` fixo (bloqueado no `/etc/hosts`): não passam pelo bundle.
+* **Cache como alternativa (não resolvido):** a função do bundle em `Function<>15366` lê o cache por `AsyncStorage.getItem(<chave>)` (`VrShellEnvironmentDataCacheKey`), o que
+  permitiria alimentar ambientes locais sem rede e sem patch. Bloqueio: o armazenamento do Home (`files/asynclocal/`) usa nomes de arquivo que **não** são o MD5 simples da chave
+  (os 2 arquivos existentes não coincidem com o MD5 de `reduxPersist:library/settings`), então o nome do arquivo a criar é desconhecido; e o JS de debug não vai para o `logcat`.
+* **Desfeito:** `adb uninstall com.oculus.vrshell.home` (Home volta a `/system/app/VrHome`), servidor de teste parado, `adb reverse` removido.
+
+## Caminhos que sobram (nenhum iniciado)
+1. Descobrir o esquema de nomes do `asynclocal` (ler o nativo `libhome.so`) e plantar o cache com o JSON de `home_cubemap_assets` apontando para `file://` locais.
+2. Patch de bytecode Hermes em `initializeCubemapAssets` (ou `Function<>15360/15362`) para devolver uma lista literal sem chamar `RCTVRNET`.
+3. Dar ao Home um token de acesso fictício (como o upstream já faz no Horizon) e então servir a query pelo endpoint local (retoma a L1).
