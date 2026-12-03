@@ -38,3 +38,19 @@ Adicionar ao `pacific-desktop-host` (priv-app, já na imagem; atualizável por `
 `SHELL_MAIN` + `supports_layers`, que só **registra no logcat** quando alguém faz bind (e devolve `null`). Observa-se se o VrShell o encontra/tenta ligar,
 com que Intent/extras, e se a checagem de confiança barra. Efeito colateral possível: reiniciar o VrShell para ele reler os serviços (a sessão VR pisca).
 Reversão: `adb install -r` do APK anterior ou desinstalar a atualização do priv-app.
+
+---
+## Resultado do teste de descoberta (executado em 2026-12-03, Go real, firmware OpenPacific)
+Sonda: `Service` exportado no priv-app com `com.oculus.vrshell.SHELL_MAIN` + `supports_layers=true`, que só logava e devolvia `null`.
+
+| Observação | Resultado |
+|---|---|
+| `adb install -r` da sonda (priv-app atualizado) | privilégios mantidos: `PRIVILEGED`, `MANAGE_ACTIVITY_STACKS granted=true` (**iterar sem reflash funciona**) |
+| VrShell após o install, sem reiniciar | **não reagiu** (nenhum `onCreate`/`onBind` da sonda) |
+| `am force-stop com.oculus.vrshell` (pid 1629 → 5702) | VrShell voltou e religou **só** os serviços que já conhece: `systemux/AnytimeUIAndroidPanelService`, `vrshell.home/ExploreService`, `vrshell.home/LibraryService` |
+| A sonda | **nunca instanciada nem ligada** (logcat `PacificProbe` vazio) |
+
+**Conclusão: a rota R1 (descoberta por intent) NÃO funciona.** O VrShell religa componentes por nome (lista que já vimos embutida no nativo dele), e ignora um serviço
+desconhecido mesmo com a ação e o meta-data corretos. Ressalva: testei só o início do VrShell; se ele ligar outros painéis sob demanda (ex.: `vrshell.desktop`), não observei.
+Restam **R2** (ocupar o slot de um painel conhecido: patchar/substituir um serviço já ligado, via imagem/flash) e **R3** (variante com código da firmware do usuário).
+Sonda removida; host reinstalado limpo.
