@@ -1,0 +1,11 @@
+upstream-open-pacific/
+work/
+downloads/
+*.apk
+*.img
+*.jks
+*.keystore
+local.properties
+.gradle/
+build/
+.idea/
