@@ -24,3 +24,7 @@ Todos os itens abaixo aconteceram de verdade durante o desenvolvimento.
 | `UPDATE` bloqueado por RLS não dá erro | É o comportamento do Postgres: afeta 0 linhas | Teste pela contagem de linhas afetadas |
 | `/data/data/<app>/…` "Permission denied" no adb | Sem root | `su -c` (só no slot `_b`, com Magisk) |
 | O Home não relança após `am force-stop com.oculus.vrshell` | Headset fora da cabeça | Coloque o headset |
+| O navegador (painel) abre e fecha na hora; log: `isTrusted=false … failing authentication` | O painel verifica a assinatura do VrShell re-assinado | Patch de confiança no dex do navegador: `tools/browser/build-trusted-browser.sh` (docs/modules/BROWSER.md) |
+| Segurar o botão de energia reinicia o sistema por crash (`SIGABRT`, `MakeCurrentVrApiSwapChain failed`) | Bug no desenho do diálogo "Desligar" neste firmware modificado | Causa não investigada; evite desligar pelo botão por enquanto: `adb shell reboot` |
+| `set -e` + `pipefail` aborta sem mensagem depois de um `diff` | `diff` sai com 1 quando acha diferença | `diff … \|\| true` e conte as linhas depois |
+| Tela de boot da logo aparece invertida | O `vr_bootanimation` desenha o PNG com orientação diferente da esperada (a imagem stock é simétrica, então não revelava) | Aplicar a transformação inversa ao PNG e regravar o `system_b` |
