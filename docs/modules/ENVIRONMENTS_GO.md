@@ -71,3 +71,21 @@ Com o VrHome patcheado instalado e o servidor local de teste ativo, o usuário a
 1. Descobrir o esquema de nomes do `asynclocal` (ler o nativo `libhome.so`) e plantar o cache com o JSON de `home_cubemap_assets` apontando para `file://` locais.
 2. Patch de bytecode Hermes em `initializeCubemapAssets` (ou `Function<>15360/15362`) para devolver uma lista literal sem chamar `RCTVRNET`.
 3. Dar ao Home um token de acesso fictício (como o upstream já faz no Horizon) e então servir a query pelo endpoint local (retoma a L1).
+
+---
+## Teste L1 com HTTPS (2026-12-03): o Home conecta, mas rejeita o certificado
+Build com base `https://127.0.0.1:8765/p` (24 chars) e servidor Node em TLS (autoassinado), com log de conexão TCP e de falha de handshake.
+* **Com `http://` o Home nunca chegou a conectar; com `https://` ele conecta** (dezenas de conexões TCP). O `code=-1` em 0–1 ms da rodada anterior era **a biblioteca nativa recusando HTTP puro**.
+* **Todos os handshakes foram recusados pelo cliente**: `ERR_SSL_TLSV1_ALERT_UNKNOWN_CA` (alerta TLS 48). O cliente nativo (libcurl 7.61.1 dentro do `libhome.so`) **valida o certificado**.
+* Do aparelho, o `wget` do busybox (sem verificação) completou TLS 1.2 e recebeu `{"data":{}}`: o túnel `adb reverse` e o servidor estão corretos; o bloqueio é só a confiança.
+* Hipótese **não verificada**: o libcurl do Home usa o repositório de CAs do sistema (`/system/etc/security/cacerts`, 53 certificados na imagem). Indícios: strings `SSL_CERT_DIR`/`SSL_CERT_FILE`, nenhum bundle de CAs embutido no APK, nenhum caminho de bundle no `libhome.so`.
+
+## CA local restrita por nome (preparada; NÃO instalada em nenhum aparelho)
+`tools/home/make-local-ca.sh` gera uma CA que só pode validar `127.0.0.1`/`::1`. Para instalá-la como confiável, ela entraria em `/system/etc/security/cacerts/b89dd6fe.0`
+(hash antigo do OpenSSL, que o Android 7 usa), o que exige regravar o `system_b`.
+* **Falha de desenho achada e corrigida pelo próprio teste:** a 1ª versão restringia só IPs. A RFC 5280 aplica restrições **por tipo de nome**, então DNS ficou livre e o OpenSSL aceitou um
+  certificado para `graph.oculus.com` assinado por ela. Agora IP, DNS, e-mail e URI estão restritos (DNS/e-mail/URI só a `pacific-local.invalid`).
+* Depois de corrigir, 6 certificados para outros nomes (`graph.oculus.com`, `google.com`, `localhost`, `8.8.8.8`, `192.168.0.10`, e-mail) são **todos rejeitados** (`permitted subtree violation`) e o de `127.0.0.1` valida.
+* Efeito colateral encontrado: o OpenSSL trata um `CN` que parece hostname como nome DNS; por isso o `CN` do certificado do servidor é `pacific-local.invalid` (o endereço é casado pela SAN IP).
+* **Limite do teste:** foi feito com o OpenSSL do WSL. O libcurl/OpenSSL do Home e a validação do Java do Android 7 **não** foram exercitados; supõe-se que respeitem name constraints (suportado em ambos), mas só se prova no aparelho.
+* **Isto é uma mudança de segurança do aparelho** (adicionar uma CA ao armazenamento do sistema). Só será feita com confirmação explícita do usuário. A chave privada da CA fica em `work/home-local/ca/` (git-ignorado).
