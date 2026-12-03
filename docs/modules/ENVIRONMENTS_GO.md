@@ -89,3 +89,11 @@ Build com base `https://127.0.0.1:8765/p` (24 chars) e servidor Node em TLS (aut
 * Efeito colateral encontrado: o OpenSSL trata um `CN` que parece hostname como nome DNS; por isso o `CN` do certificado do servidor é `pacific-local.invalid` (o endereço é casado pela SAN IP).
 * **Limite do teste:** foi feito com o OpenSSL do WSL. O libcurl/OpenSSL do Home e a validação do Java do Android 7 **não** foram exercitados; supõe-se que respeitem name constraints (suportado em ambos), mas só se prova no aparelho.
 * **Isto é uma mudança de segurança do aparelho** (adicionar uma CA ao armazenamento do sistema). Só será feita com confirmação explícita do usuário. A chave privada da CA fica em `work/home-local/ca/` (git-ignorado).
+
+---
+## ENCERRAMENTO (2026-12-03): o usuário deixou os ambientes de lado; tudo que foi montado para eles foi desfeito
+* **CA local restrita:** foi gravada no `system_b` (`/system/etc/security/cacerts/b89dd6fe.0`, 4º flash) e **removida** em seguida (5º flash, imagem `a6307ee1…`):
+  `ls` no aparelho → "No such file or directory". Nenhuma CA extra permanece no armazenamento do sistema. A chave privada da CA continua só em `work/home-local/ca/` (git-ignorado) e pode ser apagada.
+* VrHome de teste desinstalado (Home volta a `/system/app/VrHome`), servidor de teste parado, `adb reverse` removido.
+* **Último teste (HTTPS com a CA instalada) foi INVÁLIDO por defeito meu:** o túnel `adb reverse` estava vazio (o Home bateu numa porta fechada), então **não sabemos** se o Home aceitaria a CA. Fica em aberto.
+* **Estado final do conhecimento:** o Home só fala HTTPS e valida certificados; a rota local exigiria uma CA confiável no sistema (restrita por nome, desenho validado na bancada) e um servidor HTTPS no próprio headset. Não concluído.

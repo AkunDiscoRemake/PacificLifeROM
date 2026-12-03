@@ -102,3 +102,8 @@ md5 do PNG no aparelho = md5 do nosso (`e4675f14…`).
 * **Ressalva:** "de cabeça para baixo" também poderia ser um espelhamento vertical; assumi rotação de 180° (a leitura mais direta). **Resultado visual ainda não confirmado pelo usuário.**
   Se o texto aparecer espelhado, a transformação certa é outra (espelho vertical).
 * **CONFIRMADO pelo usuário (2026-12-03):** a logo de boot aparece **em pé e correta** com o PNG pré-girado em 180°. (Boot visto com o headset em uso após `adb shell reboot`.)
+
+---
+# 4º e 5º FLASH (2026-12-03): CA local adicionada e removida
+* 4º: `system_b` com a CA restrita (`pacific_system_ca.img`, sha256 `e6a2e8cb…`), para o teste dos ambientes. 5º: `system_b` de volta a `a6307ee1…` (sem a CA) quando o usuário abandonou os ambientes.
+  Ambos: 4/4 blocos OKAY, boot 30 s, `_a` e `boot_b` intactos, sem `-w`. Verificado no aparelho após o 5º: CA ausente, logo de boot presente, `su` ok, 30 apps.
