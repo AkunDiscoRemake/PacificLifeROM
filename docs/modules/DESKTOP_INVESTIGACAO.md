@@ -36,3 +36,15 @@ Reversão: `am stack movetask <taskA> 1 true` ou `am stack remove 3`; pior caso 
 Critério de sucesso: duas Activities visíveis ao mesmo tempo com estados saudáveis. Mesmo assim,
 serão no máximo 2 janelas sobre o MESMO display, apresentadas pelo VrShell como um painel só:
 **não são painéis independentes no espaço 3D**. Isso exigiria o caminho B/C.
+
+## Resultado do experimento A (executado em 2026-12-03, Go real, firmware stock)
+`am stack movetask 13 3 true` →
+`IllegalStateException: moveTaskToStackUncheckedLocked: Device doesn't support multi-window task=... to stackId=3`.
+
+* **Caminho A: BLOCKED no firmware stock.** O ActivityManager do Go desliga multi-window por configuração
+  (provavelmente `config_supportsMultiWindow`/split-screen em `framework-res`, **não verificado qual chave**).
+* Nenhuma mudança de estado: tasks e stacks idênticos antes e depois; sem crash nem ANR relacionado.
+* Para reabilitar seria preciso alterar recursos do framework na imagem de sistema (toca `/system`,
+  mesmo risco do pipeline OpenPacific; verity/odex/assinatura). Não feito.
+* Mesmo com isso ligado, o resultado seria split-screen no display 0, apresentado pelo VrShell como um painel.
+  Janelas realmente independentes no espaço 3D continuam dependendo do caminho B (displays virtuais).
