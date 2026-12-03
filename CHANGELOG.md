@@ -16,3 +16,8 @@
 ## 0.3.0 — 2026-12-03
 * pacific-desktop-lab: app de investigação (não é produto). Mede o que um app comum consegue fazer com displays virtuais no Go.
 * Achado: MANAGE_ACTIVITY_STACKS é signature|privileged; priv-app basta. Multi-window nativo desligado no stock.
+
+## 0.4.0 — 2026-12-03
+* pacific-desktop-host: priv-app experimental (3 ActivityView, 3 apps reais). COMPILED; só funciona de /system/priv-app.
+* firmware/inject_priv_app.sh + tools/run-inject.sh: imagem derivada system_pacific.img (nosso app injetado numa CÓPIA). Verificada por readback+fsck. Nada gravado no headset.
+* docs/FLASH_PLAN.md.

@@ -1,4 +1,4 @@
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 dependencyResolutionManagement { repositories { google(); mavenCentral() } }
 rootProject.name = "PacificLifeROM"
-include ":pacific-core", ":pacific-performance", ":pacific-sideload", ":pacific-desktop-lab"
+include ":pacific-core", ":pacific-performance", ":pacific-sideload", ":pacific-desktop-lab", ":pacific-desktop-host"

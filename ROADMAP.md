@@ -8,7 +8,7 @@ Legenda: IMPLEMENTED · COMPILED · EMULATOR TESTED · HARDWARE TESTED · EXPERI
 | 2 | pacific-core, pacific-performance | HARDWARE TESTED parcial (ver docs/ACHADOS_HARDWARE.md) |
 | 3 | UI Glass/Spectrum (nomes de código AppleXR/Horizon Mode) | não iniciado |
 | 4 | Troca de interface sem reboot | não iniciado |
-| 5 | Desktop (3 apps 2D reais) | EXPERIMENTAL: split-screen BLOCKED no stock; via ActivityView exige priv-app na imagem (MANAGE_ACTIVITY_STACKS, medido). Ver docs/modules/DESKTOP_INVESTIGACAO.md |
+| 5 | Desktop (3 apps 2D reais) | EXPERIMENTAL (host priv-app COMPILED, imagem preparada, não gravada): split-screen BLOCKED no stock; via ActivityView exige priv-app na imagem (MANAGE_ACTIVITY_STACKS, medido). Ver docs/modules/DESKTOP_INVESTIGACAO.md |
 | 6 | Sideload (PackageInstaller) | HARDWARE TESTED parcial: abre e lista /sdcard; instalação não testada |
 | 7 | Store/Supabase, Environments, Browser | não iniciados |
 | 8 | Companion (mãos MediaPipe; 6DoF) | EXPERIMENTAL, não iniciado |
