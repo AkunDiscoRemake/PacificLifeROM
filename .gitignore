@@ -9,3 +9,5 @@ local.properties
 .gradle/
 build/
 .idea/
+android/pacific-host360/src/main/jniLibs/
+android/pacific-host360/src/main/ndkbuild/

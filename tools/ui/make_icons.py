@@ -99,7 +99,14 @@ def glyph_folder(d):                             # folder with a magnifier-free 
     stroke(d, [(170, 520), (854, 520)], 56, ORANGE)
 
 
+def glyph_globe(d):                              # 360 sphere with a floating panel
+    d.ellipse((190, 190, 834, 834), outline=(255, 255, 255, 255), width=W)
+    stroke(d, arc_pts(512, 512, 322, 200, 340), 56)
+    d.rounded_rectangle((330, 400, 694, 624), radius=40, fill=ORANGE)
+
+
 ICONS = {
+    "pacific-host360": glyph_globe,
     "pacific-files": glyph_folder,
     "pacific-performance": glyph_performance,
     "pacific-sideload": glyph_parcel,

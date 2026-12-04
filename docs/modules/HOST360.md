@@ -22,3 +22,11 @@ Um app que cobre os 360° e, sobre esse fundo, abre apps em janelas. O fundo **n
 
 ## Riscos
 * App nativo que falha só fecha; não toca partições nem o sistema. Cabeçalhos/NDK da Meta: baixados para uso local, **não versionados**.
+
+---
+## Execução (2026-12-03): protótipo A compilado e instalado — **ainda não rodou no headset**
+* `android/pacific-host360`: `NativeActivity` + `host360.cpp` (VrApi 1.9 headers, compilado com NDK r25c para ARMv7; `libvrapi.so` do aparelho só como biblioteca de link/loader, em `jniLibs/`, **não versionada**).
+* O que o protótipo faz: entra em VR mode; desenha um **céu 360 procedural** (pôr do sol, estrelas, sol) por olho em um swapchain; mostra **um painel flutuante** (2,6 m × 1,46 m a 2,3 m) com o launcher desenhado em Java pelo kit pacific-ui (Arquivos, Sideload, Performance, SDK, Desktop 2D, Sair); **raio do controle** (3DoF, mão estimada) ou olhar como alternativa; destaque do bloco sob o ponteiro; gatilho/touchpad abre o app; Voltar sai.
+* Build nativo: `tools/host360/build-native.ps1` (precisa do NDK e dos cabeçalhos fora do repositório) e depois `gradlew :pacific-host360:assembleDebug`.
+* **Status: COMPILED, instalado (`primaryCpuAbi=armeabi-v7a`).** `am start` com o headset fora do rosto é recusado pelo sistema ("current activity is being kept for the user"); falta o primeiro teste com o headset em uso.
+* Limites que continuam: os apps abrem **fora** do fundo 360 (o sistema os coloca em painel da Home e o app VR sai de cena); janelas de apps de terceiros dentro do 360 continuam sendo o experimento do item 2.

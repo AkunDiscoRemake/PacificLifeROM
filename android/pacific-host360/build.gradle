@@ -1,0 +1,11 @@
+plugins { id "com.android.application" }
+android {
+    namespace "org.pacificlife.host360"
+    compileSdk 34
+    defaultConfig { applicationId "org.pacificlife.host360"; minSdk 25; targetSdk 25; versionCode 1; versionName "0.1.0"
+        ndk { abiFilters "armeabi-v7a" } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    lint { abortOnError false }
+    // The native library (libpacific360.so) is built by tools/host360/build-native.ps1 into src/main/jniLibs.
+}
+dependencies { implementation project(":pacific-ui") }
