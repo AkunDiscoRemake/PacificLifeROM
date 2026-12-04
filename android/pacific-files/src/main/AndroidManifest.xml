@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+    <instrumentation android:name=".FilesPreview" android:targetPackage="org.pacificlife.files" android:label="Pacific Files preview"/>
+    <instrumentation android:name=".FilesSelfTest" android:targetPackage="org.pacificlife.files" android:label="Pacific Files on-device self test"/>
+    <application android:icon="@mipmap/ic_launcher" android:label="Pacific Files" android:allowBackup="false">
+        <activity android:name=".MainActivity" android:exported="true" android:allowEmbedded="true"
+                  android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -42,3 +42,7 @@
 * Novo módulo `pacific-ui`: temas Glass/Spectrum (WCAG AA, 6 testes), kit de componentes, ícones em código e renderizador de prévia no aparelho.
 * Performance, Sideload e SDK Sample redesenhados; ícones de launcher novos para os 5 apps. Detalhes em docs/modules/UI.md.
 * Pílulas de status não quebram mais linha. Testes: core 49, sdk 9, ui 6 — todos passando.
+
+## 0.4.0 — 2026-12-03
+* Novo app **Pacific Files** (gerenciador de arquivos): lixeira recuperável, nunca sobrescreve, progresso/cancelar, miniaturas, ordenação natural. 18 testes no host + autoteste no Go. Detalhes em docs/modules/FILES.md.
+* Pacific Sideload: `DetailActivity` exportada para o Files abrir APKs. Ícones novos no kit pacific-ui.

@@ -1,0 +1,14 @@
+plugins { id "com.android.application" }
+android {
+    namespace "org.pacificlife.files"
+    compileSdk 34
+    // targetSdk 22: storage permissions (READ/WRITE_EXTERNAL_STORAGE) are granted at INSTALL time. A VR panel has no usable
+    // runtime-permission dialog, and the device runs Android 7.1.1 (API 25), which still honours legacy targets.
+    defaultConfig { applicationId "org.pacificlife.files"; minSdk 25; targetSdk 22; versionCode 1; versionName "0.1.0" }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    lint { abortOnError false }
+}
+dependencies {
+    implementation project(":pacific-ui")
+    testImplementation "junit:junit:4.13.2"
+}

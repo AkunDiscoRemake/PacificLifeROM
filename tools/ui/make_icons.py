@@ -94,7 +94,13 @@ def glyph_flask(d):                              # experiment
         d.ellipse((x - r, y - r, x + r, y + r), outline=(255, 255, 255, 255), width=16)
 
 
+def glyph_folder(d):                             # folder with a magnifier-free clean tab
+    stroke(d, [(170, 330), (170, 800), (854, 800), (854, 400), (480, 400), (420, 300), (170, 300), (170, 330)], W)
+    stroke(d, [(170, 520), (854, 520)], 56, ORANGE)
+
+
 ICONS = {
+    "pacific-files": glyph_folder,
     "pacific-performance": glyph_performance,
     "pacific-sideload": glyph_parcel,
     "pacific-desktop-host": glyph_windows,

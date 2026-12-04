@@ -9,7 +9,8 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <activity android:name=".DetailActivity"/>
+        <!-- exported so Pacific Files can open an APK here; it only shows details, installing still needs the user's tap -->
+        <activity android:name=".DetailActivity" android:exported="true"/>
         <activity android:name=".HistoryActivity"/>
         <receiver android:name=".InstallReceiver" android:exported="false"/>
     </application>

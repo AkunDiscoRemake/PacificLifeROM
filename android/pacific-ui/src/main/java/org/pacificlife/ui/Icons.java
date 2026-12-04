@@ -106,4 +106,44 @@ public final class Icons {
     public static Drawable code(int color) {
         return new Glyph((c, p) -> { c.drawPath(poly(8f, 7f, 3f, 12f, 8f, 17f), p); c.drawPath(poly(16f, 7f, 21f, 12f, 16f, 17f), p); c.drawLine(13.5f, 5f, 10.5f, 19f, p); }, color);
     }
+
+    public static Drawable file(int color) {
+        return new Glyph((c, p) -> { Path a = poly(6f, 2.5f, 14f, 2.5f, 19f, 7.5f, 19f, 21.5f, 6f, 21.5f); a.close(); c.drawPath(a, p); c.drawPath(poly(14f, 2.5f, 14f, 7.5f, 19f, 7.5f), p); c.drawLine(9f, 13f, 16f, 13f, p); c.drawLine(9f, 17f, 16f, 17f, p); }, color);
+    }
+    public static Drawable image(int color) {
+        return new Glyph((c, p) -> { c.drawRoundRect(new RectF(3f, 4.5f, 21f, 19.5f), 2f, 2f, p); c.drawCircle(8.5f, 9.5f, 1.8f, p); c.drawPath(poly(3.5f, 17.5f, 9f, 12.5f, 13f, 16f, 15.5f, 13.5f, 20.5f, 18f), p); }, color);
+    }
+    public static Drawable play(int color) {
+        return new Glyph((c, p) -> { c.drawRoundRect(new RectF(3f, 4.5f, 21f, 19.5f), 2f, 2f, p); Path a = poly(10f, 8.5f, 16f, 12f, 10f, 15.5f); a.close(); c.drawPath(a, p); }, color);
+    }
+    public static Drawable music(int color) {
+        return new Glyph((c, p) -> { c.drawCircle(8f, 17.5f, 2.8f, p); c.drawCircle(17f, 15.5f, 2.8f, p); c.drawLine(10.8f, 17.5f, 10.8f, 5f, p); c.drawLine(19.8f, 15.5f, 19.8f, 3.5f, p); c.drawLine(10.8f, 5f, 19.8f, 3.5f, p); }, color);
+    }
+    public static Drawable archive(int color) {
+        return new Glyph((c, p) -> { c.drawRoundRect(new RectF(4f, 3f, 20f, 21f), 2f, 2f, p); c.drawLine(12f, 3f, 12f, 11f, p); c.drawRect(new RectF(10f, 11f, 14f, 15f), p); }, color);
+    }
+    public static Drawable trash(int color) {
+        return new Glyph((c, p) -> { c.drawLine(4f, 6.5f, 20f, 6.5f, p); c.drawPath(poly(9f, 6.5f, 9f, 3.5f, 15f, 3.5f, 15f, 6.5f), p); c.drawPath(poly(6f, 6.5f, 7f, 21f, 17f, 21f, 18f, 6.5f), p); c.drawLine(10f, 10f, 10f, 17f, p); c.drawLine(14f, 10f, 14f, 17f, p); }, color);
+    }
+    public static Drawable up(int color) {
+        return new Glyph((c, p) -> { c.drawPath(poly(5f, 15f, 12f, 8f, 19f, 15f), p); }, color);
+    }
+    public static Drawable copy(int color) {
+        return new Glyph((c, p) -> { c.drawRoundRect(new RectF(8.5f, 8.5f, 20f, 20f), 2f, 2f, p); c.drawPath(poly(5.5f, 15.5f, 4f, 15.5f, 4f, 4f, 15.5f, 4f, 15.5f, 5.5f), p); }, color);
+    }
+    public static Drawable move(int color) {
+        return new Glyph((c, p) -> { c.drawLine(3f, 12f, 20f, 12f, p); c.drawPath(poly(14f, 6f, 20f, 12f, 14f, 18f), p); }, color);
+    }
+    public static Drawable pencil(int color) {
+        return new Glyph((c, p) -> { c.drawPath(poly(4f, 20f, 5f, 15f, 16f, 4f, 20f, 8f, 9f, 19f, 4f, 20f), p); c.drawLine(13.5f, 6.5f, 17.5f, 10.5f, p); }, color);
+    }
+    public static Drawable info(int color) {
+        return new Glyph((c, p) -> { c.drawCircle(12f, 12f, 9f, p); c.drawLine(12f, 11f, 12f, 17f, p); dot(c, p, 12f, 7.6f, 1.2f); }, color);
+    }
+    public static Drawable plus(int color) {
+        return new Glyph((c, p) -> { c.drawLine(12f, 5f, 12f, 19f, p); c.drawLine(5f, 12f, 19f, 12f, p); }, color);
+    }
+    public static Drawable disk(int color) {
+        return new Glyph((c, p) -> { c.drawRoundRect(new RectF(3f, 6f, 21f, 18f), 3f, 3f, p); c.drawLine(3f, 14f, 21f, 14f, p); dot(c, p, 17f, 16.2f, 0.9f); }, color);
+    }
 }
