@@ -313,6 +313,10 @@ void android_main(android_app *app) {
     app->onAppCmd = onCmd;
 
     ovrInitParms ip = vrapi_DefaultInitParms(&G.java);
+    // Crash found on the Go (abort in vrapi_Initialize): the headers are VrApi 1.9 but this device's loader is 1.1.34.0 and
+    // refuses an older requested version. Ask for the loader's own version; the structs we use (projection layer 2, swap chain 2,
+    // submit frame 2, tracking 2, input state) keep their layout between those versions.
+    ip.MinorVersion = 34; ip.PatchVersion = 0;
     ovrInitializeStatus st = vrapi_Initialize(&ip);
     LOGI("vrapi_Initialize -> %d", (int)st);
     if (st != VRAPI_INITIALIZE_SUCCESS) { LOGE("VrApi init failed; this app needs the headset in VR mode"); app->activity->vm->DetachCurrentThread(); return; }
