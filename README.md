@@ -31,3 +31,12 @@ módulos: [Sideload](docs/modules/SIDELOAD.md), [Desktop](docs/modules/DESKTOP_I
 source tools/env.sh
 cd android && ./gradlew.bat :pacific-core:testDebugUnitTest assembleDebug
 ```
+
+---
+## Licença e avisos
+
+* Código e documentação deste repositório: **MIT** (arquivo `LICENSE`).
+* Projeto independente: **não é afiliado nem endossado pela Meta/Oculus**. "Oculus", "Meta" e "Gear VR" são marcas dos seus donos.
+* **Nenhum binário da Meta é distribuído aqui.** Firmware, APKs do sistema, texturas e bibliotecas (VrApi etc.) ficam fora do repositório; os scripts operam sobre arquivos que você mesmo extrai do seu aparelho.
+* O pipeline de firmware usa o projeto [open-pacific](https://github.com/Poket-jony/open-pacific) (MIT, © Jonas Plamann), que **não** está copiado neste repositório.
+* **Aviso:** modificar firmware pode inutilizar o aparelho. Leia `docs/FLASH_PLAN.md` e `docs/RECOVERY.md` antes; use por sua conta e risco.
