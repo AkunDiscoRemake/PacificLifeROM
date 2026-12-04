@@ -73,6 +73,10 @@ cp work/trust/VrHome_signed.apk "$W/in.apk"
 zip -d "$W/in.apk" 'META-INF/*' >/dev/null 2>&1 || true
 cp "$W/reactnative.bcbundle" "$W/assets-root/assets/reactnative.bcbundle"
 ( cd "$W/assets-root" && zip -0 -q "$W/in.apk" assets/reactnative.bcbundle )
+# textures/icons: same palette rule (brand marks such as card logos are skipped inside the script)
+rm -rf "$W/tint"; mkdir -p "$W/tint"
+python3 /mnt/c/Users/ls791/Downloads/PacificLifeROM/tools/home/retint_assets.py work/trust/VrHome_signed.apk "$W/tint"
+( cd "$W/tint" && zip -0 -q -r "$W/in.apk" assets )
 sign_apk "$W/in.apk" "$W/VrHome_theme.apk"
 "$BT/apksigner" verify --print-certs "$W/VrHome_theme.apk" | grep "certificate DN" | head -1
 ls -la "$W/VrHome_theme.apk" | awk '{print "apk bytes:", $5}'

@@ -44,3 +44,8 @@ adb pull /sdcard/Android/data/<pacote>/files/preview/ .
 * O Hermes guarda strings com sobreposição ("add" dentro de "#addxyz"); editar uma corrompia vizinhas (`'add'` virou `'7dd'`). O script relê cada build e descarta cores que causem dano: **35 de 62** candidatas sobraram, 0 mudanças inesperadas, fluxo de instruções idêntico.
 * Instalado como **atualização** do app de sistema (`/data/app/com.oculus.vrshell.home-1`); o original segue em `/system/app/VrHome`. Reverter: `adb uninstall com.oculus.vrshell.home`.
 * Alcance real: só cores definidas no JS da Home. Texturas, imagens, ambiente 3D e painéis nativos do VrShell não mudam. Status: COMPILED + instalado; **efeito visual não verificado** (precisa do headset).
+
+### Texturas e ícones da Home (2ª passada)
+`tools/home/retint_assets.py` re-tinge, com a mesma regra de cor, **241 texturas KTX únicas** (ASTC 4×4 sRGB, decodificadas/recodificadas com `astcenc`, layout e tamanhos idênticos) e centenas de PNGs de ícones. Logos de marca (cartões, PayPal, Facebook), fotos, ambientes e arte de splash/NUX não são tocados.
+* Limite honesto: a maior parte dos glifos da Home é **branca sobre transparente**, então só ~7% dos arquivos mudam de forma visível (fundos cinza-escuro → azul-marinho, azuis → ciano). O **layout, formas, tipografia e shaders** da Home vivem em `libhome.so`/VrShell nativo e **não foram redesenhados**: isso exigiria reescrever a Home, o que está fora do que dá para fazer com segurança por patch.
+* Status: COMPILED, instalado como atualização; efeito no headset **não verificado**.
